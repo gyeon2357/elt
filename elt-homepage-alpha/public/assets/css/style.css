@@ -292,6 +292,9 @@ a {
 
 #header-left {
   display: block;
+  /* 화면 전체 폭으로 깔린 #header-center가 로고 클릭을 가로채지 않도록 위로 올림 */
+  position: relative;
+  z-index: 1;
   margin: 0;
   font-size: 1rem;
   font-weight: normal;

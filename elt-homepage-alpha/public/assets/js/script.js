@@ -97,24 +97,8 @@ $(function () {
   })
 })
 
-//header link-color
-$(function () {
-  $('.header-col')
-    .find('a')
-    .click(function () {
-      $('.header-col a').css('filter', 'none', '-webkit-filter', 'none', '-moz-filter', 'none')
-      $(this)
-        .not('h1 a')
-        .css(
-          'filter',
-          'invert(64%) sepia(82%) saturate(2019%) hue-rotate(60deg) brightness(119%) contrast(122%)',
-          '-webkit-filter',
-          'invert(64%) sepia(82%) saturate(2019%) hue-rotate(60deg) brightness(119%) contrast(122%)',
-          '-moz-filter',
-          'invert(64%) sepia(82%) saturate(2019%) hue-rotate(60deg) brightness(119%) contrast(122%)'
-        )
-    })
-})
+// 현재 페이지 메뉴 색상은 style.css의 .router-link-active 규칙이 담당
+// (예전 클릭 시 초록 필터를 인라인으로 넣던 코드는 제거)
 
 //scroll-to-top
 $(function () {
