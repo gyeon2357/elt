@@ -269,6 +269,12 @@ a {
   background-position: 0%;
 }
 
+/* 현재 페이지 메뉴: hover 하이라이트와 같은 포인트 컬러 */
+#header-center a.router-link-active,
+#header-right a.router-link-active {
+  color: var(--secondary-color-50);
+}
+
 .header-col:nth-child(1) {
   grid-column: 1;
   grid-row: 1;
@@ -1697,7 +1703,9 @@ div.about-box {
   }
 
   .menu__box .header-center a:hover,
-  .menu__box .header-right a:hover {
+  .menu__box .header-right a:hover,
+  .menu__box .header-center a.router-link-active,
+  .menu__box .header-right a.router-link-active {
     filter: invert(42%) sepia(78%) saturate(2575%) hue-rotate(347deg) brightness(97%) contrast(96%);
   }
 
