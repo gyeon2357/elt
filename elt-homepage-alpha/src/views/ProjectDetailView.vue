@@ -23,7 +23,7 @@
           <!-- <p style="margin-top: 24px" v-html="project.description.split('\n').join('<br />')"></p> -->
         </div>
       </div>
-      <PreLoader color="#44ff00" :scale="0.8" v-show="loading" />
+      <PreLoader color="#f44d28" :scale="0.8" v-show="loading" />
       <div class="single-project-gallery-box" v-show="!loading" :key="bodyKey">
         <Block
           v-for="(item, idx) in project.contents"
@@ -185,7 +185,7 @@ watch(
       //   // Optional parameters
       //   container: null,
       //   canCancel: true,
-      //   color: '#44ff00',
+      //   color: '#f44d28',
       //   width: 88,
       //   height: 88,
       //   loader: 'dots'

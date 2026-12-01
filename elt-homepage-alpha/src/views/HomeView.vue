@@ -7,84 +7,36 @@
     <canvas id="springydemo"></canvas>
   </span> -->
   <div id="home-content" data-namespace="home">
-    <section id="intro">
-      <div>
-        <h2 id="intro-title">
-          <p>
-            <span id="graphic">
-              ː graphic&nbsp;<img class="tooltip1" src="/assets/img/background.jpg"
-            /></span>
-
-            <span id="editorial"
-              >¶ editorial&nbsp;<img class="tooltip2" src="/assets/img/background.jpg"
-            /></span>
-            <span id="application"
-              >≈ app&nbsp;<img class="tooltip3" src="/assets/img/background.jpg"
-            /></span>
-            <span id="web"
-              >° web&nbsp;<img class="tooltip4" src="/assets/img/background.jpg"
-            /></span>
-
-            <span id="newmedia">
-              newmedia&nbsp;<img class="tooltip5" src="/assets/img/background.jpg"
-            /></span>
-            <span id="music"
-              >ˇ music&nbsp;<img class="tooltip6" src="/assets/img/background.jpg"
-            /></span>
-            <span id="album"
-              >— album&nbsp;<img class="tooltip7" src="/assets/img/background.jpg"
-            /></span>
-            <span id="poster">
-              ℗ poster&nbsp;<img class="tooltip8" src="/assets/img/background.jpg"
-            /></span>
-            <span id="movie"
-              >+ movie&nbsp;<img class="tooltip9" src="/assets/img/background.jpg"
-            /></span>
-            <span id="branding"
-              >˘ branding&nbsp;<img class="tooltip10" src="/assets/img/background.jpg"
-            /></span>
-            <span id="brochure"
-              >× brochure&nbsp;<img class="tooltip11" src="/assets/img/background.jpg"
-            /></span>
-            <span id="illustration"
-              >illustration&nbsp;<img class="tooltip12" src="/assets/img/background.jpg"
-            /></span>
-            <span id="art"
-              >* art ˝&nbsp;<img class="tooltip13" src="/assets/img/background.jpg"
-            /></span>
-
-            <span id="everylittlething"
-              >@every.little.thing&nbsp;<img class="tooltip14" src="/assets/img/elt-bg.jpg"
-            /></span>
-          </p>
-        </h2>
-      </div>
-    </section>
-    <section id="back-image">
-      <div>
-        <div class="main-image-thumb">
-          <div class="media-wrapper">
-            <div class="plane main-image-plane main-main-image-plane main-gradient">
-              <img
-                src="/assets/img/background-bk.jpg"
-                width="1600"
-                height="900"
-                alt="everylittlething"
-                crossorigin=""
-              />
-            </div>
-          </div>
-        </div>
-      </div>
+    <!-- 2027 리뉴얼 히어로: 커서를 따라 움직이는 점 캔버스 -->
+    <section id="hero" ref="hero">
+      <canvas ref="canvas" aria-hidden="true"></canvas>
+      <div class="hero-meta">EVERY.LITTLE.THING&reg;<br />GRAPHIC DESIGN LAB / SINCE 2012</div>
+      <h2 class="hero-copy"><i>Small things,</i>strong<br />graphics<span class="red">.</span></h2>
+      <div class="hero-meta hero-hint">MOVE YOUR CURSOR. MAKE A DIFFERENCE.</div>
     </section>
     <section id="back-text">
       <div>
         <div id="intro-desc">
           <div class="text-plane">
-            Every.little.thing we does. And you know the things we does. graphic design lab.
-            hannam-dong office&sup1; &#47; hangang-ro office&sup2; &gt; since 2012
+            Every.little.thing we does. And you know the things we does. graphic design lab. &gt;
+            since 2012
           </div>
         </div>
+      </div>
+      <div class="orbitbox">
+        <div class="orbit-meta">02 / GRAPHIC STUDY — IN ORBIT</div>
+        <svg viewBox="0 0 420 320" aria-hidden="true">
+          <g class="orbit" fill="none" stroke="currentColor" stroke-width="1.15">
+            <ellipse cx="210" cy="160" rx="145" ry="45" />
+            <ellipse cx="210" cy="160" rx="145" ry="45" transform="rotate(60 210 160)" />
+            <ellipse cx="210" cy="160" rx="145" ry="45" transform="rotate(120 210 160)" />
+            <circle cx="355" cy="160" r="8" fill="var(--point-color)" stroke="none" />
+            <circle cx="137.5" cy="34.4" r="5" fill="currentColor" stroke="none" />
+            <circle cx="137.5" cy="285.6" r="6" fill="currentColor" stroke="none" />
+          </g>
+          <circle cx="210" cy="160" r="19" fill="var(--point-color)" />
+        </svg>
+        <div class="orbit-meta orbit-end">LITTLE THINGS. BIG IDEAS.</div>
       </div>
       <div>
         <div id="nav-desc">
@@ -121,75 +73,100 @@
 </template>
 
 <script>
+// 히어로 점 캔버스 (ELT_2027_renewal 시안의 인터랙션을 컴포넌트로 옮김)
+function createDotField(hero, canvas) {
+  const ctx = canvas.getContext('2d')
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let w = 0, h = 0, ps = [], trail = [], m = { x: 0, y: 0 }, active = false, t = 0, rings = [], raf = 0
+  const resize = () => {
+    w = hero.clientWidth
+    h = hero.clientHeight
+    if (!w) return
+    const d = Math.min(devicePixelRatio || 1, 2)
+    canvas.width = w * d
+    canvas.height = h * d
+    ctx.setTransform(d, 0, 0, d, 0, 0)
+    m = { x: w * 0.72, y: h * 0.5 }
+    trail = Array.from({ length: 48 }, () => ({ ...m }))
+    ps = Array.from({ length: 86 }, (_, i) => ({
+      x: Math.random() * w, y: Math.random() * h, bx: Math.random() * w, by: Math.random() * h,
+      vx: 0, vy: 0, r: 2 + Math.random() * 9, a: Math.random() * 6.28, d: 0.6 + Math.random() * 0.8,
+      col: i % 10 === 0 ? '#f44d28' : i % 4 === 0 ? '#b6b4ac' : '#d4d2ca'
+    }))
+    if (reduce) paint()
+  }
+  const track = (e) => {
+    const b = hero.getBoundingClientRect()
+    m = { x: e.clientX - b.left, y: e.clientY - b.top }
+    active = true
+  }
+  const onLeave = () => (active = false)
+  const onUp = (e) => { if (e.pointerType === 'touch') active = false }
+  const onDown = (e) => {
+    track(e)
+    rings.push({ x: m.x, y: m.y, r: 0, a: 0.6 })
+    ps.forEach((p) => {
+      const x = p.x - m.x, y = p.y - m.y, d = Math.hypot(x, y) || 1
+      if (d < 200) { p.vx += (x / d) * 13; p.vy += (y / d) * 13 }
+    })
+  }
+  function paint() {
+    if (!w) return
+    t++
+    ctx.clearRect(0, 0, w, h)
+    if (!active) {
+      m.x = w * 0.72 + Math.cos(t * 0.004) * w * 0.13
+      m.y = h * 0.5 + Math.sin(t * 0.006) * h * 0.18
+    }
+    trail.forEach((q, i) => {
+      const a = i ? trail[i - 1] : m
+      q.x += (a.x - q.x) * (i ? 0.22 : 0.12)
+      q.y += (a.y - q.y) * (i ? 0.22 : 0.12)
+    })
+    ps.forEach((p, i) => {
+      const q = trail[i % 48], a = p.a + t * 0.007 * p.d, rad = 30 + i * 2.1
+      const tx = i < 48 ? q.x + Math.cos(a) * rad : p.bx + Math.sin(a) * 25
+      const ty = i < 48 ? q.y + Math.sin(a) * rad * 0.7 : p.by + Math.cos(a) * 25
+      p.vx = (p.vx + (tx - p.x) * 0.004 * p.d) * 0.94
+      p.vy = (p.vy + (ty - p.y) * 0.004 * p.d) * 0.94
+      if (!reduce) { p.x += p.vx; p.y += p.vy }
+      ctx.fillStyle = p.col
+      ctx.beginPath()
+      ctx.arc(p.x, p.y, p.r, 0, 7)
+      ctx.fill()
+    })
+    rings = rings.filter((q) => q.a > 0.02)
+    rings.forEach((q) => {
+      q.r += 3
+      q.a *= 0.96
+      ctx.strokeStyle = `rgba(244,77,40,${q.a})`
+      ctx.beginPath()
+      ctx.arc(q.x, q.y, q.r, 0, 7)
+      ctx.stroke()
+    })
+  }
+  const loop = () => { paint(); raf = requestAnimationFrame(loop) }
+  hero.addEventListener('pointermove', track)
+  hero.addEventListener('pointerleave', onLeave)
+  hero.addEventListener('pointerup', onUp)
+  hero.addEventListener('pointerdown', onDown)
+  const ro = new ResizeObserver(resize)
+  ro.observe(hero)
+  resize()
+  if (!reduce) loop()
+  return () => {
+    cancelAnimationFrame(raf)
+    ro.disconnect()
+    hero.removeEventListener('pointermove', track)
+    hero.removeEventListener('pointerleave', onLeave)
+    hero.removeEventListener('pointerup', onUp)
+    hero.removeEventListener('pointerdown', onDown)
+  }
+}
+
 const effect = () => {
-  // working on intro-animation-springy
-  // http://getspringy.com
-
-  // var graph = new Springy.Graph()
-
-  // var everylittlething = graph.newNode({
-  //   image: { src: '/assets/img/logo.svg', width: 32, height: 32 },
-  //   ondoubleclick: function () {
-  //     console.log('Hello!')
-  //   }
-  // })
-  // var graphic = graph.newNode({ label: 'ː Graphic' })
-
-  // var editorial = graph.newNode({ label: '¶ Editorial' })
-  // var app = graph.newNode({ label: '* App' })
-  // var web = graph.newNode({ label: '/ Web' })
-
-  // var album = graph.newNode({ label: 'ˇ Music' })
-  // var poster = graph.newNode({ label: '℗ Poster' })
-  // var movie = graph.newNode({ label: '+ Movie' })
-  // var branding = graph.newNode({ label: '× Branding' })
-  // var packages = graph.newNode({ label: '≈ Package' })
-  // var brochure = graph.newNode({ label: '˛ Brochure' })
-  // var magazine = graph.newNode({ label: 'º Magazine' })
-  // var calendar = graph.newNode({ label: '~ Calendar' })
-  // var book = graph.newNode({ label: 'Book' })
-  // var ci = graph.newNode({ label: 'CI' })
-  // var bi = graph.newNode({ label: 'BI' })
-  // var illustration = graph.newNode({ label: 'Illustration' })
-  // var art = graph.newNode({ label: 'Art' })
-  // var character = graph.newNode({ label: 'Character' })
-
-  // graph.newEdge(everylittlething, graphic, { color: '#515151', label: 'Foo bar' })
-  // graph.newEdge(graphic, editorial, { color: '#515151' })
-  // graph.newEdge(art, everylittlething, { color: '#515151' })
-
-  // graph.newEdge(magazine, editorial, { color: '#515151' })
-  // graph.newEdge(editorial, brochure, { color: '#515151' })
-  // graph.newEdge(editorial, book, { color: '#515151' })
-  // graph.newEdge(editorial, calendar, { color: '#515151' })
-
-  // graph.newEdge(everylittlething, branding, { color: '#515151' })
-  // graph.newEdge(branding, album, { color: '#515151' })
-  // graph.newEdge(branding, packages, { color: '#515151' })
-
-  // graph.newEdge(graphic, poster, { color: '#515151' })
-  // graph.newEdge(graphic, web, { color: '#515151' })
-
-  // graph.newEdge(graphic, illustration, { color: '#515151' })
-  // graph.newEdge(character, illustration, { color: '#515151' })
-
-  // graph.newEdge(web, app, { color: '#515151' })
-  // graph.newEdge(movie, branding, { color: '#515151' })
-
-  // graph.newEdge(bi, ci, { color: '#515151' })
-  // graph.newEdge(branding, bi, { color: '#515151' })
-
-  // $(function () {
-  //   var springy = (window.springy = $('#springydemo').springy({
-  //     graph: graph,
-  //     nodeSelected: function (node) {
-  //       console.log('Node selected: ' + JSON.stringify(node.data))
-  //     }
-  //   }))
-  // })
-
-  // hover-effect
-  $('a, button, #intro-title span, #intro-desc, #notice-desc').hover(
+  // 링크 hover 시 커서 라인 강조 (기존 동작 유지)
+  $('a, button, #intro-desc, #notice-desc').hover(
     function () {
       $('line').addClass('line-animate')
     },
@@ -197,73 +174,8 @@ const effect = () => {
       $('line').removeClass('line-animate')
     }
   )
-
-  // skew effect
-  gsap.fromTo(
-    '#intro-title',
-    {
-      y: 100,
-      opacity: 0
-    },
-    {
-      delay: 0.9,
-      duration: 1.125,
-      y: 0,
-
-      opacity: 1,
-      ease: 'power2.easeOut',
-      stagger: {
-        from: 'start',
-        amount: 0.25
-      }
-    }
-  )
-
-  let proxy = { skew: 0 },
-    skewSetter = gsap.quickSetter('#intro-title', 'skewY', 'deg'), // fast
-    clamp = gsap.utils.clamp(-20, 20) // don't let the skew go beyond 20 degrees.
-
-  ScrollTrigger.create({
-    onUpdate: (self) => {
-      let skew = clamp(self.getVelocity() / -1000)
-      // only do something if the skew is MORE severe. Remember, we're always tweening back to 0, so if the user slows their scrolling quickly, it's more natural to just let the tween handle that smoothly rather than jumping to the smaller skew.
-      if (Math.abs(skew) > Math.abs(proxy.skew)) {
-        proxy.skew = skew
-        gsap.to(proxy, {
-          skew: 0,
-          duration: 0.8,
-          ease: 'power3',
-          overwrite: true,
-          onUpdate: () => skewSetter(proxy.skew)
-        })
-      }
-    }
-  })
-  gsap.set('#intro-title', {
-    transformOrigin: 'center center',
-    force3D: true
-  })
-
-  // main-image animation
-  gsap.utils.toArray('.main-image-thumb').forEach((el, index) => {
-    let tl = gsap.timeline({
-      scrollTrigger: {
-        trigger: el,
-        start: 'top center',
-        toggleActions: 'play none none reverse',
-        markers: false
-      }
-    })
-
-    tl.set(el, { transformOrigin: 'center center' }).fromTo(
-      el,
-      { opacity: 0, scale: 1, y: '+=150' },
-      { opacity: 1, scale: 1, y: 0, duration: 1.5, immediateRender: false }
-    )
-  })
 }
 
-$(document).ready(effect)
 export default {
   name: 'HomeView',
   data: () => ({
@@ -298,6 +210,125 @@ export default {
   mounted() {
     this.reload()
     effect()
+    this.stopDots = createDotField(this.$refs.hero, this.$refs.canvas)
+  },
+  beforeUnmount() {
+    this.stopDots?.()
   }
 }
 </script>
+
+<style scoped>
+/* 고정 헤더(#header)와 겹치지 않도록 헤더 높이만큼 띄움.
+   margin은 상위 요소로 상쇄(collapse)되어 헤더까지 밀리므로 padding 사용 */
+#home-content {
+  padding-top: 5rem;
+}
+#hero {
+  position: relative;
+  overflow: hidden;
+  height: clamp(420px, 57vw, 700px);
+
+  margin-bottom: 1rem;
+  cursor: crosshair;
+}
+#hero canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+}
+.hero-meta {
+  position: absolute;
+  left: 9%;
+  top: 24px;
+  pointer-events: none;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.hero-hint {
+  top: auto;
+  bottom: 24px;
+}
+.hero-copy {
+  position: absolute;
+  left: 9%;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  pointer-events: none;
+  font-family: Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  font-size: clamp(55px, 10.4vw, 150px);
+  line-height: 0.85;
+  letter-spacing: -0.075em;
+}
+.hero-copy i {
+  display: block;
+  font-family: Didot, Georgia, serif;
+  font-weight: 400;
+  font-size: 0.71em;
+  letter-spacing: -0.07em;
+}
+.red {
+  color: var(--point-color);
+}
+.orbitbox {
+  position: relative;
+  height: 340px;
+  display: grid;
+  place-items: center;
+  border-top: 1px solid #999;
+  border-bottom: 1px solid #999;
+  margin: 45px 0 55px;
+  overflow: hidden;
+  color: var(--main-text-color);
+}
+.orbitbox svg {
+  height: 92%;
+  max-width: 90%;
+}
+.orbit {
+  transform-origin: center;
+  animation: spin 24s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.orbit-meta {
+  position: absolute;
+  left: 0;
+  top: 16px;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+#nav-desc {
+  margin-top: 0;
+}
+.orbit-end {
+  left: auto;
+  right: 0;
+  top: auto;
+  bottom: 16px;
+}
+@media (max-width: 760px) {
+  .hero-meta,
+  .hero-copy {
+    left: 6%;
+  }
+  .orbitbox {
+    height: 230px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .orbit {
+    animation: none;
+  }
+}
+</style>

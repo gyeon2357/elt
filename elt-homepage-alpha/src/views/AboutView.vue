@@ -39,13 +39,13 @@
         </div>
         <div class="main-info">
           <div class="main-info-box">
-            <p>서울시 용산구 녹사평대로 210-7 2층</p>
+            <p>서울시 용산구 녹사평대로 240, 209호</p>
             <p>+82 10-9711-5110</p>
             <p>+82 70-8659-3068</p>
           </div>
           <div class="main-info-box">
             <p>
-              <span>2F, 210-7, Noksapyeong-daero, Yongsan-gu, Seoul, Republic of Korea</span>
+              <span>Room 209, 240, Noksapyeong-daero,<br />Yongsan-gu, Seoul, Republic of Korea</span>
               <span></span>
               <span></span>
             </p>
