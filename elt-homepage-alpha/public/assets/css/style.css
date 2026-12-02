@@ -172,11 +172,11 @@ a {
   width: 100%;
   height: 100%;
 
-  background: -moz-linear-gradient(360deg, #eeede7 0%, rgba(238, 237, 231, 0) 100%);
-  background: -webkit-linear-gradient(360deg, #eeede7 0%, rgba(238, 237, 231, 0) 100%);
-  background: -o-linear-gradient(360deg, #eeede7 0%, rgba(238, 237, 231, 0) 100%);
-  background: -ms-linear-gradient(360deg, #eeede7 0%, rgba(238, 237, 231, 0) 100%);
-  background: linear-gradient(360deg, #eeede7 0%, rgba(238, 237, 231, 0) 100%);
+  background: -moz-linear-gradient(360deg, var(--bg-color) 0%, var(--bg-fade-0) 100%);
+  background: -webkit-linear-gradient(360deg, var(--bg-color) 0%, var(--bg-fade-0) 100%);
+  background: -o-linear-gradient(360deg, var(--bg-color) 0%, var(--bg-fade-0) 100%);
+  background: -ms-linear-gradient(360deg, var(--bg-color) 0%, var(--bg-fade-0) 100%);
+  background: linear-gradient(360deg, var(--bg-color) 0%, var(--bg-fade-0) 100%);
   filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#a6000000', endColorstr='#00000000', GradientType=0);
 }
 
@@ -953,7 +953,7 @@ section#content-head {
 }
 
 .content-head span {
-  border-bottom: 1px solid #333;
+  border-bottom: 1px solid var(--main-text-color);
   /* padding-left: 0.25rem; */
 }
 
@@ -1004,7 +1004,7 @@ div.content-head {
   position: absolute;
   width: 100%;
 
-  background: linear-gradient(180deg, #eeede7 85.74%, rgba(238, 237, 231, 0.4) 97.99%);
+  background: linear-gradient(180deg, var(--bg-color) 85.74%, var(--bg-fade-40) 97.99%);
   margin: 1.5rem 0;
   z-index: 101;
 }
@@ -1374,12 +1374,6 @@ div.about-box {
     stroke-linecap: butt;
   }
 
-  #home-link {
-    content: url(../img/logo.svg);
-
-    width: 2rem;
-    padding-top: 0.25rem !important;
-  }
 
   #intro-title .text-plane {
     min-height: 100vh;
@@ -1440,39 +1434,6 @@ div.about-box {
     width: auto;
   }
 
-  #header {
-    left: 1rem;
-    right: 1rem;
-    padding: 1rem 0;
-  }
-
-  .header-col {
-    display: block;
-  }
-
-  #header-left {
-    position: fixed;
-    z-index: 10001 !important;
-  }
-
-  #header-center {
-    text-align: center;
-  }
-
-  .header-col:nth-child(2) span:last-child,
-  .header-col:nth-child(2) a:last-child {
-    padding: 0 !important;
-  }
-
-  .header-col:nth-child(2) span:last-child,
-  .header-col:nth-child(2) a:last-child {
-    transform: none;
-  }
-
-  #list-link,
-  #gallery-link {
-    padding: 0 !important;
-  }
 
 
   #intro-title {
@@ -1554,188 +1515,6 @@ div.about-box {
     margin-bottom: 2em;
   }
 
-  /* mobile-menu */
-
-  #header a,
-  #header span {
-    padding: 0;
-    margin: 0;
-  }
-
-  #header-center,
-  #header-right {
-    display: none;
-  }
-
-  .mobile__icon__1 {
-    width: 1.75rem;
-    margin: 0 0.5rem 0.375rem 0;
-  }
-
-  .mobile__icon__2 {
-    width: 1.625rem;
-    margin: 0 0.5rem 0.375rem 0;
-  }
-
-  .mobile-menu {
-    display: block;
-    position: absolute;
-  }
-
-  #menu__toggle {
-    opacity: 0;
-  }
-
-  #menu__toggle:checked+.menu__btn>span {
-    transform: rotate(45deg);
-    top: 20px;
-  }
-
-  #menu__toggle:checked+.menu__btn>span::before {
-    top: 0;
-    transform: rotate(0deg);
-  }
-
-  #menu__toggle:checked+.menu__btn>span::after {
-    top: 0;
-    transform: rotate(90deg);
-  }
-
-  #menu__toggle:checked~.menu__box {
-    left: 0 !important;
-  }
-
-  .menu__btn {
-    position: fixed;
-
-    top: 0.75rem;
-    right: 1rem;
-    width: 2.75rem;
-    height: 2.75rem;
-    cursor: pointer;
-    z-index: 1001 !important;
-
-    padding: .5rem;
-    border-radius: 50%;
-    background-color: var(--bg-color);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .menu__btn>span,
-  .menu__btn>span::before,
-  .menu__btn>span::after {
-    display: block;
-    padding: 0 !important;
-    margin: 0 !important;
-    position: absolute;
-    width: 1.5rem;
-    height: 2.5px;
-    background-color: #000;
-
-    background-clip: initial !important;
-    border-radius: 0.125rem;
-  }
-
-  .menu__btn>span::before {
-    content: '';
-    top: -8px;
-  }
-
-  .menu__btn>span::after {
-    content: '';
-    top: 8px;
-  }
-
-  .menu__box {
-    display: block;
-    position: fixed;
-
-    top: 0;
-    left: 100%;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    padding: 33.3% 1rem;
-
-    list-style: none;
-    background: linear-gradient(180deg, #eeede7 90%, rgba(238, 237, 231, 0.5) 100%);
-
-    z-index: 10;
-
-    user-select: none;
-    -moz-user-select: none;
-    -webkit-user-drag: none;
-    -webkit-user-select: none;
-    -ms-user-select: none;
-
-    overflow-y: hidden;
-  }
-
-  .menu__box .header-center,
-  .menu__box .header-right {
-    display: block;
-
-    font-size: 2rem;
-    line-height: 1.35;
-    font-weight: 500;
-    text-align: left;
-
-    margin: 2rem 0;
-    padding: 0 0 0 0.675rem;
-    border-left: 1px solid var(--primary-color-0);
-    border-bottom: 1px solid var(--primary-color-0);
-  }
-
-  .menu__box .header-right,
-  .menu__box #weeklyzine-link {
-    font-weight: 700;
-  }
-
-  .menu__box .header-center a,
-  .menu__box .header-right a {
-    display: block;
-    width: fit-content;
-    transition: filter .25s ease;
-  }
-
-  #header a:hover {
-    color: inherit;
-  }
-
-  .menu__box .header-center a:hover,
-  .menu__box .header-right a:hover,
-  .menu__box .header-center a.router-link-active,
-  .menu__box .header-right a.router-link-active {
-    filter: invert(42%) sepia(78%) saturate(2575%) hue-rotate(347deg) brightness(97%) contrast(96%);
-  }
-
-  .menu__box .header-right a:first-child {
-    margin-bottom: 0.25rem;
-  }
-
-  .menu__box .header-center span:first-child {
-    margin-bottom: 0.5rem;
-    font-weight: 700;
-  }
-
-  .menu__box .header-center span,
-  .menu__box .header-right span {
-    display: block;
-    padding: 0 !important;
-  }
-
-  .mobile__project {
-    display: block;
-    font-weight: 400;
-  }
-
-  .menu__box .header-center #list-link,
-  .menu__box .header-center #gallery-link {
-    display: inline-block;
-  }
 
   /* // list, gallery, weeklyzine, notice */
 
@@ -1775,7 +1554,7 @@ div.about-box {
   }
 
   #filters-box {
-    background: linear-gradient(180deg, #eeede7 85.74%, rgba(238, 237, 231, 0.4) 97.99%);
+    background: linear-gradient(180deg, var(--bg-color) 85.74%, var(--bg-fade-40) 97.99%);
     margin: 1rem 0;
   }
 
@@ -2078,7 +1857,7 @@ div.about-box {
   .another-project-gallery figcaption {
     font-size: 0.75rem;
     position: relative;
-    color: black;
+    color: var(--main-text-color);
     transform: translateY(-0.25rem);
     padding: 0;
   }
@@ -2250,5 +2029,610 @@ div.about-box {
 
   figure p.tags {
     width: 25ch;
+  }
+}
+
+/* 2027 V2: 헤더·모바일 메뉴 전환 기준을 "세로 모드 또는 699px 이하"에서 "899px 이하"로 변경
+   (휴대폰 가로 모드에서 PC 메뉴가 나와 겹치던 문제, 세로 태블릿에서 PC 메뉴가 숨던 문제 해결) */
+@media (max-width: 899px) {
+  #header {
+    left: 1rem;
+    right: 1rem;
+    padding: 1rem 0;
+  }
+
+  .header-col {
+    display: block;
+  }
+
+  #header-left {
+    position: fixed;
+    z-index: 10001 !important;
+  }
+
+  #header-center {
+    text-align: center;
+  }
+
+  .header-col:nth-child(2) span:last-child,
+  .header-col:nth-child(2) a:last-child {
+    padding: 0 !important;
+  }
+
+  .header-col:nth-child(2) span:last-child,
+  .header-col:nth-child(2) a:last-child {
+    transform: none;
+  }
+
+  #list-link,
+  #gallery-link {
+    padding: 0 !important;
+  }
+
+  /* mobile-menu */
+
+  #header a,
+  #header span {
+    padding: 0;
+    margin: 0;
+  }
+
+  #header-center,
+  #header-right {
+    display: none;
+  }
+
+  .mobile__icon__1 {
+    width: 1.75rem;
+    margin: 0 0.5rem 0.375rem 0;
+  }
+
+  .mobile__icon__2 {
+    width: 1.625rem;
+    margin: 0 0.5rem 0.375rem 0;
+  }
+
+  .mobile-menu {
+    display: block;
+    position: absolute;
+  }
+
+  #menu__toggle {
+    opacity: 0;
+  }
+
+  #menu__toggle:checked+.menu__btn>span {
+    transform: rotate(45deg);
+    top: 20px;
+  }
+
+  #menu__toggle:checked+.menu__btn>span::before {
+    top: 0;
+    transform: rotate(0deg);
+  }
+
+  #menu__toggle:checked+.menu__btn>span::after {
+    top: 0;
+    transform: rotate(90deg);
+  }
+
+  #menu__toggle:checked~.menu__box {
+    left: 0 !important;
+  }
+
+  .menu__btn {
+    position: fixed;
+
+    top: 0.75rem;
+    right: 1rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    cursor: pointer;
+    z-index: 1001 !important;
+
+    padding: .5rem;
+    border-radius: 50%;
+    background-color: var(--bg-color);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .menu__btn>span,
+  .menu__btn>span::before,
+  .menu__btn>span::after {
+    display: block;
+    padding: 0 !important;
+    margin: 0 !important;
+    position: absolute;
+    width: 1.5rem;
+    height: 2.5px;
+    background-color: var(--main-text-color);
+
+    background-clip: initial !important;
+    border-radius: 0.125rem;
+  }
+
+  .menu__btn>span::before {
+    content: '';
+    top: -8px;
+  }
+
+  .menu__btn>span::after {
+    content: '';
+    top: 8px;
+  }
+
+  .menu__box {
+    display: block;
+    position: fixed;
+
+    top: 0;
+    left: 100%;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 33.3% 1rem;
+
+    list-style: none;
+    background: linear-gradient(180deg, var(--bg-color) 90%, var(--bg-fade-50) 100%);
+
+    z-index: 10;
+
+    user-select: none;
+    -moz-user-select: none;
+    -webkit-user-drag: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+
+    overflow-y: hidden;
+  }
+
+  .menu__box .header-center,
+  .menu__box .header-right {
+    display: block;
+
+    font-size: 2rem;
+    line-height: 1.35;
+    font-weight: 500;
+    text-align: left;
+
+    margin: 2rem 0;
+    padding: 0 0 0 0.675rem;
+    border-left: 1px solid var(--primary-color-0);
+    border-bottom: 1px solid var(--primary-color-0);
+  }
+
+  .menu__box .header-right,
+  .menu__box #weeklyzine-link {
+    font-weight: 700;
+  }
+
+  .menu__box .header-center a,
+  .menu__box .header-right a {
+    display: block;
+    width: fit-content;
+    transition: filter .25s ease;
+  }
+
+  #header a:hover {
+    color: inherit;
+  }
+
+  .menu__box .header-center a:hover,
+  .menu__box .header-right a:hover,
+  .menu__box .header-center a.router-link-active,
+  .menu__box .header-right a.router-link-active {
+    filter: invert(42%) sepia(78%) saturate(2575%) hue-rotate(347deg) brightness(97%) contrast(96%);
+  }
+
+  .menu__box .header-right a:first-child {
+    margin-bottom: 0.25rem;
+  }
+
+  .menu__box .header-center span:first-child {
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+
+  .menu__box .header-center span,
+  .menu__box .header-right span {
+    display: block;
+    padding: 0 !important;
+  }
+
+  .mobile__project {
+    display: block;
+    font-weight: 400;
+  }
+
+  .menu__box .header-center #list-link,
+  .menu__box .header-center #gallery-link {
+    display: inline-block;
+  }
+}
+
+/* =====================================================================
+   2027 V2 (ELT_2027_Developer 패키지 v2, 2026-12-02)
+   위 기존 규칙을 덮어쓰도록 파일 맨 끝에 둠
+   ===================================================================== */
+
+/* ── 1. 색상·레이아웃 토큰 ───────────────────────────────────────────── */
+:root {
+  color-scheme: light dark;
+
+  --bg-fade-0: rgba(238, 237, 231, 0);
+  --bg-fade-40: rgba(238, 237, 231, 0.4);
+  --bg-fade-50: rgba(238, 237, 231, 0.5);
+  --line-color: #88877f;
+  --muted-color: #68675f;
+  --dot-a: #b6b4ac;
+  --dot-b: #d4d2ca;
+  --on-point: #fff; /* 포인트 컬러 배경 위 글자(top 버튼, 프로젝트 개수) */
+
+  /* 좌우 여백, 로고 칸(rail), 본문 칼럼(최대 960px) */
+  --gutter: clamp(24px, 6vw, 88px);
+  --elt-edge: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+  --elt-rail: 74px;
+  --elt-column: min(960px, calc(100vw - 2 * var(--elt-edge) - 2 * var(--elt-rail)));
+}
+@media (min-width: 1440px) {
+  :root {
+    --elt-rail: 212px; /* 가로형 워드마크 180px + 간격 32px */
+  }
+}
+@media (max-width: 899px) {
+  :root {
+    --elt-column: calc(100vw - 2 * var(--elt-edge));
+  }
+}
+@media (max-width: 760px) {
+  :root {
+    --gutter: clamp(24px, 7vw, 48px);
+  }
+}
+
+/* 포인트 컬러 5종: index.html 인라인 스크립트가 새로고침마다 html[data-accent] 지정 */
+:root[data-accent='red'] { --point-color: #f44d28; }
+:root[data-accent='neon'] { --point-color: #a9e600; --on-point: #171717; }
+:root[data-accent='aqua'] { --point-color: #85ced1; --on-point: #171717; }
+:root[data-accent='blue'] { --point-color: #2454d6; }
+:root[data-accent='sky'] { --point-color: #4199ef; --on-point: #171717; }
+
+/* 다크 모드: OS 설정을 자동으로 따름 (Safari 포함, 선택 UI 없음) */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-color: #30302b;
+    --main-text-color: #f0eee7;
+    --point-color: #ff6945;
+    --on-point: #171717;
+
+    --primary-color-0: #f0eee7;
+    --primary-color-10: #bcbab0;
+    --primary-color-30: #85847b;
+    --primary-color-50: #5f5f57;
+    --primary-color-70: #56564e;
+    --primary-color-90: #3b3b35;
+    --primary-color-95: #45453e;
+
+    --bg-fade-0: rgba(48, 48, 43, 0);
+    --bg-fade-40: rgba(48, 48, 43, 0.4);
+    --bg-fade-50: rgba(48, 48, 43, 0.5);
+    --line-color: #85847b;
+    --muted-color: #bcbab0;
+    --dot-a: #77776e;
+    --dot-b: #56564e;
+  }
+  :root[data-accent='red'] { --point-color: #ff6945; }
+  :root[data-accent='neon'] { --point-color: #c6ff00; }
+  :root[data-accent='aqua'] { --point-color: #85ced1; }
+  :root[data-accent='blue'] { --point-color: #83a5ff; }
+  :root[data-accent='sky'] { --point-color: #75baff; }
+
+  /* 검정 단색 이미지(로고, 필터 아이콘)는 밝게 반전 */
+  #loader img,
+  #home-link img,
+  .filter-icon img {
+    filter: brightness(0) invert(1);
+  }
+}
+
+html,
+body {
+  background: var(--bg-color);
+  color: var(--main-text-color);
+  -webkit-text-size-adjust: 100%;
+}
+
+sup,
+button#scroll-to-top p {
+  color: var(--on-point);
+}
+
+/* 단색 아이콘: 이미지 대신 마스크로 그려 글자색(포인트 컬러·다크 모드)을 그대로 따름 */
+.elt-icon {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  background-color: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.elt-icon-list { --icon: url(../img/icon-list.svg); }
+.elt-icon-gallery { --icon: url(../img/icon-gallery.svg); }
+
+/* List/Gallery 전환 버튼: 현재 보기와 hover를 포인트 컬러로 (기존 레드 고정 필터 대체) */
+.switch a {
+  display: block;
+  color: var(--main-text-color);
+  transition: color 0.25s ease-in-out;
+}
+.switch .elt-icon {
+  display: block;
+  margin: 0.5rem;
+}
+.switch a.switch__button--current,
+.switch a:hover {
+  filter: none;
+  color: var(--point-color);
+}
+
+/* ── 2. 헤더 ─────────────────────────────────────────────────────────── */
+#header {
+  left: 0;
+  right: 0;
+  padding: 0 var(--elt-edge);
+  background: var(--bg-color);
+}
+#header-left {
+  margin: 0;
+}
+#header #home-link {
+  content: normal; /* 예전 logo.svg 치환 해제 */
+  display: block;
+  width: auto;
+  margin: 0;
+  padding: 0;
+  line-height: 0;
+}
+#home-link img {
+  display: block;
+  height: auto;
+}
+#home-link .elt-symbol {
+  width: 42px;
+}
+#home-link .elt-wordmark {
+  display: none;
+  width: 180px;
+}
+
+/* 900px 이상: [로고 칸][본문 칼럼과 같은 메뉴 칸][로고 칸과 같은 폭] 3단 그리드.
+   메뉴 좌우 끝이 본문 좌우 끝과 일치하고, 로고 오른쪽 32px 이상 확보 */
+@media (min-width: 900px) {
+  #header {
+    display: grid;
+    grid-template-columns: minmax(var(--elt-rail), 1fr) var(--elt-column) minmax(var(--elt-rail), 1fr);
+    align-items: center;
+  }
+  #header-left {
+    grid-column: 1;
+    justify-self: start;
+    margin-right: 32px;
+  }
+  .elt-desktop-nav {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-width: 0;
+    font-size: clamp(14px, 1.3vw, 20px);
+  }
+  #header-center,
+  #header-right {
+    position: static;
+    width: auto;
+    white-space: nowrap;
+  }
+  #header-center span,
+  #header-right span {
+    padding: 0 0.6em;
+  }
+  #header a,
+  #header span {
+    margin: 0;
+    padding-left: 0.25em;
+    padding-right: 0.25em;
+  }
+  .mobile-menu {
+    display: none !important;
+  }
+}
+@media (min-width: 1440px) {
+  #home-link .elt-symbol {
+    display: none;
+  }
+  #home-link .elt-wordmark {
+    display: block;
+  }
+}
+
+/* 900px 미만: E 심볼 + 햄버거. 로고·버튼을 헤더 안에 두어 스크롤 시 헤더와 함께 숨김 */
+@media (max-width: 899px) {
+  #header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 3.75rem;
+    padding: 0 var(--elt-edge);
+  }
+  .elt-desktop-nav {
+    display: none;
+  }
+  #header-left {
+    position: relative;
+    z-index: 1002 !important;
+  }
+  .mobile-menu {
+    display: block;
+    position: relative;
+  }
+  #menu__toggle {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: 0;
+  }
+  .menu__btn {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin-right: -0.5rem;
+  }
+  /* 메뉴 패널: 불투명 배경, 화면보다 길면(휴대폰 가로 모드) 스크롤 */
+  .menu__box {
+    padding: 5.5rem var(--elt-edge) 2rem;
+    background: var(--bg-color);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  #header .menu__box .header-center a,
+  #header .menu__box .header-right a {
+    display: block;
+  }
+  .menu__box .header-center a:hover,
+  .menu__box .header-right a:hover,
+  .menu__box .header-center a.router-link-active,
+  .menu__box .header-right a.router-link-active {
+    filter: none;
+    color: var(--point-color);
+  }
+  .mobile__icon__1,
+  .mobile__icon__2 {
+    width: 1.625rem;
+    height: 1.625rem;
+    vertical-align: middle;
+  }
+}
+@media (max-width: 760px) {
+  #home-link .elt-symbol {
+    width: 34px;
+  }
+}
+/* 휴대폰 가로 모드처럼 세로가 낮은 화면: 메뉴 글자·간격 축소 */
+@media (max-width: 899px) and (max-height: 500px) {
+  .menu__box {
+    padding-top: 4.5rem;
+  }
+  .menu__box .header-center,
+  .menu__box .header-right {
+    font-size: 1.5rem;
+    margin: 1rem 0;
+  }
+}
+
+/* ── 3. 본문·푸터 칼럼: 헤더 메뉴와 같은 폭(--elt-column), 가운데 정렬 ── */
+#content {
+  width: var(--elt-column);
+  max-width: none;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 0;
+  padding-right: 0;
+  box-sizing: border-box;
+}
+
+/* ── 4. Project List: 칼럼 전체 폭 사용, 이름 왼쪽·연도 오른쪽 (900px 이상) ── */
+@media (min-width: 900px) {
+  #listview-body #index .list-box {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 72px;
+    gap: 24px;
+    align-items: baseline;
+    padding: 0.125rem 0;
+  }
+  #listview-body #index p {
+    grid-column: 1;
+    width: auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  #listview-body #index span {
+    grid-column: 2;
+    text-align: right;
+    white-space: nowrap;
+    padding-left: 0;
+  }
+  #listview-body #index .list-image {
+    top: 0.125rem;
+    left: 50%;
+    margin-left: 0;
+    transform: none;
+    z-index: 1;
+  }
+}
+
+/* ── 5. Gallery·Weeklyzine 그리드: 이미지가 칸을 꽉 채우고 간격 일정하게 ── */
+#galleryview-body div.img-gallery-box,
+#weeklyzine-main-body div.weeklyzine-box {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  align-items: start;
+}
+#galleryview-body div.img-gallery-box {
+  column-gap: 4.5%;
+  row-gap: 70px;
+}
+#weeklyzine-main-body div.weeklyzine-box {
+  column-gap: 1.1%;
+  row-gap: 28px;
+}
+#galleryview-body div.img-gallery-box > a,
+#weeklyzine-main-body div.weeklyzine-box > a {
+  min-width: 0;
+  height: auto;
+}
+#galleryview-body .img-gallery-box figure,
+#weeklyzine-main-body .weeklyzine-box figure {
+  aspect-ratio: auto;
+  margin: 0;
+}
+#galleryview-body div.img-gallery-box figure img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 195 / 265;
+  object-fit: cover;
+  border-radius: 4px;
+}
+#weeklyzine-main-body div.weeklyzine-box figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+#galleryview-body figure figcaption,
+#galleryview-body figure p.tags,
+#weeklyzine-main-body figure figcaption,
+#weeklyzine-main-body figure p.tags {
+  width: 100%;
+}
+@media (max-width: 760px) {
+  #galleryview-body div.img-gallery-box,
+  #weeklyzine-main-body div.weeklyzine-box {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 16px;
+    row-gap: 32px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
   }
 }

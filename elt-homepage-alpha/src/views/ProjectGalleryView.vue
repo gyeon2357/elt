@@ -28,10 +28,10 @@
 
     <div class="switch">
       <RouterLink to="/project/gallery" class="switch__button--current">
-        <img src="/assets/img/icon-gallery.svg" />
+        <span class="elt-icon elt-icon-gallery" aria-label="Gallery view"></span>
       </RouterLink>
       <RouterLink to="/project/list">
-        <img src="/assets/img/icon-list.svg" />
+        <span class="elt-icon elt-icon-list" aria-label="List view"></span>
       </RouterLink>
     </div>
   </div>

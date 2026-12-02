@@ -46,7 +46,6 @@ import { useRoute } from 'vue-router'
 
 const route = useRoute()
 const isCurrentAboutPage = computed(() => route.path.startsWith('/about'))
-console.log(isCurrentAboutPage.value)
 </script>
 
 <style scoped>
@@ -56,21 +55,27 @@ console.log(isCurrentAboutPage.value)
 
   font-family: var(--display-font);
   letter-spacing: 0.00125rem;
-  padding: 80px calc(var(--gutter-size) * 2) var(--gutter-size) calc(var(--gutter-size) * 2);
+  /* 2027 V2: 좌우 여백 대신 내부 칼럼을 본문 칼럼(--elt-column)과 같은 폭으로 맞춤 */
+  padding: 80px 0 var(--gutter-size) 0;
   z-index: 1;
 }
 
 #footer-contact-credits {
-  margin: 0 calc(var(--gutter-size) * -0.5);
+  width: var(--elt-column);
+  margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.33%, auto));
+  /* 홈의 More About Us / Explore 두 칸과 같은 2분할 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: 0.75rem;
   row-gap: 1rem;
   position: relative;
   z-index: 2;
 }
 
 .footer-col {
-  padding: 0 0.5rem;
+  padding: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: 1rem;
   line-height: 1.4;
 }
@@ -80,18 +85,23 @@ console.log(isCurrentAboutPage.value)
 }
 
 .footer-col:nth-child(1) {
-  grid-column: 1 / span 7;
+  grid-column: 1;
   grid-row: 1;
 }
 
 .footer-col:nth-child(2) {
-  grid-column: 8 / span 7;
+  grid-column: 2;
   grid-row: 1;
 }
 
 .footer-col a:first-child {
+  /* 밑줄이 칼럼 밖으로 나가지 않도록 좌우 음수 여백 제거 */
+  margin-left: 0;
+  margin-right: 0;
+  padding-left: 0;
+  padding-right: 0;
   font-weight: 700;
-  border-bottom: 1px solid var(--primary-color-10);
+  border-bottom: 1px solid var(--line-color);
   margin-bottom: 0.75rem;
 
   cursor: inherit;
@@ -168,16 +178,16 @@ console.log(isCurrentAboutPage.value)
   padding: 0.1em;
 }
 
-@media screen and (orientation: portrait), (max-width: 699px) {
+@media (max-width: 699px) {
   #footer {
     height: 18rem;
-    padding: calc(var(--height-space) / 2) 1.125rem var(--gutter-size) 1.125rem;
+    padding: calc(var(--height-space) / 2) 0 var(--gutter-size) 0;
     margin-bottom: 0;
   }
 
   #footer-contact-credits {
     display: block !important;
-    margin: 0 !important;
+    margin: 0 auto !important;
     padding-bottom: 1rem;
   }
 

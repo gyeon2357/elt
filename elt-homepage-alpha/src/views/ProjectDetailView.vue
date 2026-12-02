@@ -23,7 +23,7 @@
           <!-- <p style="margin-top: 24px" v-html="project.description.split('\n').join('<br />')"></p> -->
         </div>
       </div>
-      <PreLoader color="#f44d28" :scale="0.8" v-show="loading" />
+      <PreLoader :color="accentColor" :scale="0.8" v-show="loading" />
       <div class="single-project-gallery-box" v-show="!loading" :key="bodyKey">
         <Block
           v-for="(item, idx) in project.contents"
@@ -86,6 +86,9 @@ import { reactive, watch, inject, ref } from 'vue'
 import { RouterLink, RouterView, useRoute } from 'vue-router'
 
 const loading = ref(false)
+// 로딩 표시 색: 새로고침마다 바뀌는 포인트 컬러(--point-color)를 따름
+const accentColor =
+  getComputedStyle(document.documentElement).getPropertyValue('--point-color').trim() || '#f44d28'
 const project = reactive({
   title: 'Arena Homme+ November 2022 Oh Yeongsu',
   subtitle: '2022, Seoul',

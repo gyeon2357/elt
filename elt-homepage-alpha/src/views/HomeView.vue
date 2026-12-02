@@ -7,11 +7,13 @@
     <canvas id="springydemo"></canvas>
   </span> -->
   <div id="home-content" data-namespace="home">
-    <!-- 2027 리뉴얼 히어로: 커서를 따라 움직이는 점 캔버스 -->
+    <!-- 2027 V2 커버: 제공 SVG 워드마크 + 커서를 따라 움직이는 점 캔버스 -->
     <section id="hero" ref="hero">
       <canvas ref="canvas" aria-hidden="true"></canvas>
-      <div class="hero-meta">EVERY.LITTLE.THING&reg;<br />GRAPHIC DESIGN LAB / SINCE 2012</div>
-      <h2 class="hero-copy"><i>Small things,</i>strong<br />graphics<span class="red">.</span></h2>
+      <div class="hero-brand"><img src="/assets/img/elt-wordmark.svg" alt="Every Little Thing" /></div>
+      <h2 class="hero-copy">
+        <i>Small things,</i><span class="strong-type" ref="strong">strong<br />graphics<span class="red">.</span></span>
+      </h2>
       <div class="hero-meta hero-hint">MOVE YOUR CURSOR. MAKE A DIFFERENCE.</div>
     </section>
     <section id="back-text">
@@ -25,16 +27,34 @@
       </div>
       <div class="orbitbox">
         <div class="orbit-meta">02 / GRAPHIC STUDY — IN ORBIT</div>
-        <svg viewBox="0 0 420 320" aria-hidden="true">
-          <g class="orbit" fill="none" stroke="currentColor" stroke-width="1.15">
-            <ellipse cx="210" cy="160" rx="145" ry="45" />
-            <ellipse cx="210" cy="160" rx="145" ry="45" transform="rotate(60 210 160)" />
-            <ellipse cx="210" cy="160" rx="145" ry="45" transform="rotate(120 210 160)" />
-            <circle cx="355" cy="160" r="8" fill="var(--point-color)" stroke="none" />
-            <circle cx="137.5" cy="34.4" r="5" fill="currentColor" stroke="none" />
-            <circle cx="137.5" cy="285.6" r="6" fill="currentColor" stroke="none" />
+        <!-- 타원 3개·위성 3개가 각각 독립적으로 움직임 (createOrbit), 중앙 E 심볼은 흰색 고정 -->
+        <svg class="elt-orbit" ref="orbit" viewBox="0 0 420 320" role="img" aria-label="Orbital graphic">
+          <g>
+            <ellipse class="orbit-track" cx="210" cy="160" rx="105" ry="35" />
+            <ellipse class="orbit-track" cx="210" cy="160" rx="126" ry="45" transform="rotate(60 210 160)" />
+            <ellipse class="orbit-track" cx="210" cy="160" rx="145" ry="53" transform="rotate(120 210 160)" />
           </g>
-          <circle cx="210" cy="160" r="19" fill="var(--point-color)" />
+          <g class="orbit-moons">
+            <circle cx="310" cy="160" r="4.5" />
+            <circle cx="145" cy="50" r="7.5" />
+            <circle cx="100" cy="230" r="12" />
+          </g>
+          <defs>
+            <clipPath id="eltMoonClip0" clipPathUnits="userSpaceOnUse"><circle r="4.5" /></clipPath>
+            <clipPath id="eltMoonClip1" clipPathUnits="userSpaceOnUse"><circle r="7.5" /></clipPath>
+          </defs>
+          <!-- 위성끼리 겹치는 면적은 흰색 -->
+          <g class="orbit-overlap" pointer-events="none">
+            <g clip-path="url(#eltMoonClip0)"><circle data-moon="1" r="7.5" /></g>
+            <g clip-path="url(#eltMoonClip0)"><circle data-moon="2" r="12" /></g>
+            <g clip-path="url(#eltMoonClip1)"><circle data-moon="2" r="12" /></g>
+          </g>
+          <circle class="orbit-logo-back" cx="210" cy="160" r="35" />
+          <svg class="orbit-logo" x="180" y="130" width="60" height="60" viewBox="0 0 21.62 21.7" aria-hidden="true">
+            <path d="M12.69,14.19c.22,0,.41.09.59.26.17.18.26.39.26.64s-.08.46-.26.63c-.17.17-.37.25-.59.25h-2.27c-.63,0-1.19-.1-1.7-.3-.51-.2-.95-.48-1.33-.84-.38-.36-.68-.78-.89-1.28-.21-.5-.31-.93-.31-1.52,0-.25.08-.46.25-.64.17-.18.39-.26.68-.26s.52.09.69.26c.17.17.26.38.26.64,0,.33.05.54.15.81.1.27.26.51.47.71.21.2.47.36.77.46.3.11.62.16.96.16h2.27ZM8.89,10.74c0-.25.07-.47.22-.64.15-.17.35-.26.6-.26h3.39v-.21c0-.35-.06-.68-.18-1-.12-.31-.3-.59-.53-.82-.24-.23-.51-.42-.82-.55-.31-.14-.64-.2-1-.2s-.68.06-.99.19c-.31.13-.58.31-.82.53-.24.22-.41.48-.54.78-.12.3-.16.5-.16.84,0,.26-.08.47-.26.64-.17.17-.4.26-.7.26-.27,0-.49-.08-.67-.25-.17-.16-.26-.38-.26-.65,0-.59.1-1.02.34-1.54.24-.51.56-.96.95-1.35.39-.38.85-.69,1.37-.91.52-.22,1.1-.33,1.72-.33s1.2.11,1.73.35c.53.23.99.55,1.38.94.39.4.71.86.94,1.38.23.52.35,1.08.35,1.68v1.11c0,.12-.02.24-.07.35-.05.11-.11.2-.19.28-.08.08-.18.14-.29.18-.11.04-.22.07-.35.07h-4.37c-.25,0-.45-.08-.6-.25-.15-.17-.22-.38-.22-.63" />
+            <path d="M3.67,17.49c-.21,0-.42-.09-.56-.26-1.46-1.77-2.27-4.02-2.27-6.32C.84,5.43,5.29.97,10.77.97c1.83,0,3.61.5,5.16,1.45.34.21.45.66.24,1-.21.34-.66.45-1,.24-1.32-.81-2.85-1.23-4.41-1.23C6.1,2.43,2.29,6.23,2.29,10.91c0,1.97.69,3.88,1.94,5.39.26.31.21.77-.1,1.03-.14.11-.3.17-.46.17Z" />
+            <path d="M10.77,20.84c-2.06,0-4.04-.63-5.72-1.81-.33-.23-.41-.69-.18-1.01.23-.33.69-.41,1.01-.18,1.43,1.01,3.12,1.54,4.88,1.54,4.68,0,8.48-3.8,8.48-8.48,0-2.15-.8-4.2-2.27-5.77-.27-.29-.26-.76.04-1.03.29-.27.76-.26,1.03.04,1.71,1.84,2.65,4.24,2.65,6.76,0,5.48-4.46,9.94-9.94,9.94Z" />
+          </svg>
         </svg>
         <div class="orbit-meta orbit-end">LITTLE THINGS. BIG IDEAS.</div>
       </div>
@@ -72,12 +92,22 @@
   </div>
 </template>
 
+
 <script>
-// 히어로 점 캔버스 (ELT_2027_renewal 시안의 인터랙션을 컴포넌트로 옮김)
+// ── 2027 V2 홈 모션 (ELT_2027_Developer 패키지의 orbit.js·type-shuffle.js·점 캔버스를 컴포넌트용으로 옮김)
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)')
+const cssVar = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim()
+
+// 히어로 점 캔버스: 색은 CSS 변수(포인트 컬러, --dot-a, --dot-b)를 읽어 라이트/다크 전환을 따름
 function createDotField(hero, canvas) {
   const ctx = canvas.getContext('2d')
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const reduce = reducedMotion().matches
   let w = 0, h = 0, ps = [], trail = [], m = { x: 0, y: 0 }, active = false, t = 0, rings = [], raf = 0
+  let palette = []
+  const syncPalette = () => {
+    palette = ['--point-color', '--dot-a', '--dot-b'].map(cssVar)
+  }
+  syncPalette()
   const resize = () => {
     w = hero.clientWidth
     h = hero.clientHeight
@@ -88,10 +118,9 @@ function createDotField(hero, canvas) {
     ctx.setTransform(d, 0, 0, d, 0, 0)
     m = { x: w * 0.72, y: h * 0.5 }
     trail = Array.from({ length: 48 }, () => ({ ...m }))
-    ps = Array.from({ length: 86 }, (_, i) => ({
+    ps = Array.from({ length: 86 }, () => ({
       x: Math.random() * w, y: Math.random() * h, bx: Math.random() * w, by: Math.random() * h,
-      vx: 0, vy: 0, r: 2 + Math.random() * 9, a: Math.random() * 6.28, d: 0.6 + Math.random() * 0.8,
-      col: i % 10 === 0 ? '#f44d28' : i % 4 === 0 ? '#b6b4ac' : '#d4d2ca'
+      vx: 0, vy: 0, r: 2 + Math.random() * 9, a: Math.random() * 6.28, d: 0.6 + Math.random() * 0.8
     }))
     if (reduce) paint()
   }
@@ -130,7 +159,7 @@ function createDotField(hero, canvas) {
       p.vx = (p.vx + (tx - p.x) * 0.004 * p.d) * 0.94
       p.vy = (p.vy + (ty - p.y) * 0.004 * p.d) * 0.94
       if (!reduce) { p.x += p.vx; p.y += p.vy }
-      ctx.fillStyle = p.col
+      ctx.fillStyle = palette[i % 10 === 0 ? 0 : i % 4 === 0 ? 1 : 2]
       ctx.beginPath()
       ctx.arc(p.x, p.y, p.r, 0, 7)
       ctx.fill()
@@ -139,15 +168,23 @@ function createDotField(hero, canvas) {
     rings.forEach((q) => {
       q.r += 3
       q.a *= 0.96
-      ctx.strokeStyle = `rgba(244,77,40,${q.a})`
+      ctx.strokeStyle = palette[0]
+      ctx.globalAlpha = q.a
       ctx.beginPath()
       ctx.arc(q.x, q.y, q.r, 0, 7)
       ctx.stroke()
+      ctx.globalAlpha = 1
     })
   }
+  const darkQuery = matchMedia('(prefers-color-scheme: dark)')
+  const onTheme = () => { syncPalette(); if (reduce) paint() }
+  // Safari 13 이하는 addEventListener 미지원 → addListener 사용
+  if (darkQuery.addEventListener) darkQuery.addEventListener('change', onTheme)
+  else darkQuery.addListener(onTheme)
   const loop = () => { paint(); raf = requestAnimationFrame(loop) }
   hero.addEventListener('pointermove', track)
   hero.addEventListener('pointerleave', onLeave)
+  hero.addEventListener('pointercancel', onLeave)
   hero.addEventListener('pointerup', onUp)
   hero.addEventListener('pointerdown', onDown)
   const ro = new ResizeObserver(resize)
@@ -157,11 +194,128 @@ function createDotField(hero, canvas) {
   return () => {
     cancelAnimationFrame(raf)
     ro.disconnect()
+    if (darkQuery.removeEventListener) darkQuery.removeEventListener('change', onTheme)
+    else darkQuery.removeListener(onTheme)
     hero.removeEventListener('pointermove', track)
     hero.removeEventListener('pointerleave', onLeave)
+    hero.removeEventListener('pointercancel', onLeave)
     hero.removeEventListener('pointerup', onUp)
     hero.removeEventListener('pointerdown', onDown)
   }
+}
+
+// "strong graphics." 글자별 셔플: 세 서체 사이를 오가다 index.html에서 고른 서체(data-face)로 정착
+function createTypeShuffle(el) {
+  if (!el || reducedMotion().matches) return () => {}
+  const faces = ['wide', 'condensed', 'geometric']
+  let raf = 0, stopped = false
+  const original = el.innerHTML
+  const start = () => {
+    if (stopped || !el.isConnected) return
+    const target = document.documentElement.dataset.face || 'wide'
+    const glyphs = []
+    el.replaceChildren()
+    ;['strong', 'graphics'].forEach((word, k) => {
+      const line = document.createElement('span')
+      line.className = 'elt-word'
+      el.append(line)
+      Array.from(word).forEach((ch, i) => {
+        const g = document.createElement('span')
+        g.className = 'elt-letter'
+        g.textContent = ch
+        line.append(g)
+        glyphs.push({ g, stop: 650 + i * 85 + k * 120 + Math.random() * 150, next: 0 })
+      })
+      if (k) {
+        const dot = document.createElement('span')
+        dot.className = 'red'
+        dot.textContent = '.'
+        line.append(dot)
+      }
+    })
+    // 서체가 바뀌어도 줄 길이가 흔들리지 않도록 글자 폭 고정
+    glyphs.forEach(({ g }) => { g.style.width = g.getBoundingClientRect().width + 'px' })
+    const t0 = performance.now()
+    const frame = (now) => {
+      if (stopped) return
+      const t = now - t0
+      let pending = false
+      glyphs.forEach((o) => {
+        if (t >= o.stop) o.g.dataset.shuffle = target
+        else {
+          pending = true
+          if (t >= o.next) {
+            o.g.dataset.shuffle = faces[Math.floor(Math.random() * 3)]
+            o.next = t + 65 + Math.random() * 80
+          }
+        }
+      })
+      if (pending) raf = requestAnimationFrame(frame)
+      else el.innerHTML = original
+    }
+    raf = requestAnimationFrame(frame)
+  }
+  // 웹폰트(Archivo Black·Anton·Space Grotesk) 로드 후 시작, 최대 1.2초 대기
+  if (document.fonts) {
+    Promise.race([
+      Promise.allSettled(
+        ['900 48px "Archivo Black"', '400 48px Anton', '700 48px "Space Grotesk"'].map((f) =>
+          document.fonts.load(f)
+        )
+      ),
+      new Promise((r) => setTimeout(r, 1200))
+    ]).then(start)
+  } else start()
+  return () => {
+    stopped = true
+    cancelAnimationFrame(raf)
+  }
+}
+
+// 원자 그래픽: 타원 3개는 각자 속도로 회전·변형, 위성 3개는 각자 궤도를 공전
+function createOrbit(svg) {
+  if (!svg) return () => {}
+  const tracks = [...svg.querySelectorAll('.orbit-track')]
+  const moons = [...svg.querySelectorAll('.orbit-moons circle')]
+  const reduced = reducedMotion()
+  const configs = [
+    { base: 0, s: 0.13, v: 1.15, p: 0, rx: 105, ry: 35 },
+    { base: 60, s: -0.083, v: -0.72, p: 2.2, rx: 126, ry: 45 },
+    { base: 120, s: 0.057, v: 0.39, p: 4.4, rx: 145, ry: 53 }
+  ]
+  let elapsed = 0, last = 0, raf = 0
+  const render = (t) => {
+    configs.forEach((c, i) => {
+      const a = c.base + (t * c.s * 180) / Math.PI + 22 * Math.sin(t * (0.19 + i * 0.07) + c.p)
+      const ry = c.ry + 12 * Math.sin(t * (0.31 + i * 0.09) + c.p)
+      const rx = c.rx + 5 * Math.sin(t * 0.23 + c.p)
+      tracks[i].setAttribute('rx', rx)
+      tracks[i].setAttribute('ry', ry)
+      tracks[i].setAttribute('transform', `rotate(${a} 210 160)`)
+      const phase = c.p + c.v * t + 0.23 * Math.sin(t * (0.63 + i * 0.12) + c.p)
+      const r = (a * Math.PI) / 180, x = rx * Math.cos(phase), y = ry * Math.sin(phase)
+      const cx = 210 + x * Math.cos(r) - y * Math.sin(r)
+      const cy = 160 + x * Math.sin(r) + y * Math.cos(r)
+      moons[i].setAttribute('cx', cx)
+      moons[i].setAttribute('cy', cy)
+      svg.querySelector('#eltMoonClip' + i + ' circle')?.setAttribute('cx', cx)
+      svg.querySelector('#eltMoonClip' + i + ' circle')?.setAttribute('cy', cy)
+      svg.querySelectorAll('[data-moon="' + i + '"]').forEach((el) => {
+        el.setAttribute('cx', cx)
+        el.setAttribute('cy', cy)
+      })
+    })
+  }
+  const frame = (now) => {
+    // 탭이 숨겨졌거나 모션 감소 설정이면 시간을 멈춤
+    if (last && !document.hidden && !reduced.matches) elapsed += Math.min((now - last) / 1000, 0.05)
+    last = now
+    render(elapsed)
+    raf = requestAnimationFrame(frame)
+  }
+  render(0)
+  raf = requestAnimationFrame(frame)
+  return () => cancelAnimationFrame(raf)
 }
 
 const effect = () => {
@@ -210,25 +364,28 @@ export default {
   mounted() {
     this.reload()
     effect()
-    this.stopDots = createDotField(this.$refs.hero, this.$refs.canvas)
+    this.stops = [
+      createDotField(this.$refs.hero, this.$refs.canvas),
+      createTypeShuffle(this.$refs.strong),
+      createOrbit(this.$refs.orbit)
+    ]
   },
   beforeUnmount() {
-    this.stopDots?.()
+    this.stops?.forEach((stop) => stop())
   }
 }
 </script>
 
 <style scoped>
-/* 고정 헤더(#header)와 겹치지 않도록 헤더 높이만큼 띄움.
+/* 고정 헤더(#header, 높이 4rem)와 겹치지 않도록 헤더 높이만큼 띄움.
    margin은 상위 요소로 상쇄(collapse)되어 헤더까지 밀리므로 padding 사용 */
 #home-content {
-  padding-top: 5rem;
+  padding-top: 4rem;
 }
 #hero {
   position: relative;
   overflow: hidden;
   height: clamp(420px, 57vw, 700px);
-
   margin-bottom: 1rem;
   cursor: crosshair;
 }
@@ -239,65 +396,150 @@ export default {
   height: 100%;
   touch-action: pan-y;
 }
-.hero-meta {
+/* 커버 좌측 기준선 = 헤더 로고 좌측(--elt-edge) */
+.hero-brand,
+.hero-meta,
+.hero-copy {
   position: absolute;
-  left: 9%;
-  top: 24px;
+  left: var(--elt-edge);
+  right: var(--elt-edge);
   pointer-events: none;
+}
+.hero-brand {
+  top: 24px;
+}
+.hero-brand img {
+  display: block;
+  width: clamp(150px, 21vw, 280px);
+  max-width: 100%;
+  height: auto;
+}
+.hero-meta {
   font-size: 11px;
   letter-spacing: 0.08em;
   font-weight: 700;
   line-height: 1.5;
 }
 .hero-hint {
-  top: auto;
   bottom: 24px;
 }
 .hero-copy {
-  position: absolute;
-  left: 9%;
   top: 50%;
   transform: translateY(-50%);
   margin: 0;
-  pointer-events: none;
   font-family: Helvetica, Arial, sans-serif;
   font-weight: 900;
-  font-size: clamp(55px, 10.4vw, 150px);
+  font-size: clamp(42px, 10vw, 150px);
   line-height: 0.85;
   letter-spacing: -0.075em;
 }
+/* "Small things," 는 세리프 고정 */
 .hero-copy i {
   display: block;
-  font-family: Didot, Georgia, serif;
+  font-family: Didot, 'Bodoni MT', Georgia, serif;
   font-weight: 400;
   font-size: 0.71em;
   letter-spacing: -0.07em;
 }
-.red {
+/* "strong graphics." 최종 서체: index.html이 새로고침마다 html[data-face]를 지정 */
+.strong-type {
+  display: block;
+  max-width: 100%;
+  font-family: Helvetica, Arial, sans-serif;
+  font-weight: 900;
+  line-height: 0.85;
+  letter-spacing: -0.075em;
+}
+:root[data-face='wide'] .strong-type {
+  font-family: 'Archivo Black', 'Arial Black', Arial, sans-serif;
+  font-size: 0.92em;
+}
+:root[data-face='condensed'] .strong-type {
+  font-family: Anton, Impact, 'Arial Narrow', sans-serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  font-size: 1.07em;
+}
+:root[data-face='geometric'] .strong-type {
+  font-family: 'Space Grotesk', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.085em;
+}
+/* 셔플 중 JS가 만드는 글자 span (scoped 속성이 없으므로 :deep 사용) */
+.strong-type :deep(.elt-word) {
+  display: block;
+  white-space: nowrap;
+}
+.strong-type :deep(.elt-letter) {
+  display: inline-block;
+  vertical-align: baseline;
+  white-space: pre;
+  line-height: inherit;
+}
+.strong-type :deep(.elt-letter[data-shuffle='wide']) {
+  font-family: 'Archivo Black', 'Arial Black', Arial, sans-serif;
+  font-weight: 900;
+}
+.strong-type :deep(.elt-letter[data-shuffle='condensed']) {
+  font-family: Anton, Impact, 'Arial Narrow', sans-serif;
+  font-weight: 400;
+}
+.strong-type :deep(.elt-letter[data-shuffle='geometric']) {
+  font-family: 'Space Grotesk', Helvetica, Arial, sans-serif;
+  font-weight: 700;
+}
+.hero-copy :deep(.red) {
   color: var(--point-color);
+}
+
+/* 본문 칼럼: 헤더 메뉴·푸터와 같은 폭(--elt-column) */
+#back-text,
+#notice {
+  width: var(--elt-column);
+  margin: 0 auto;
+  padding: 0;
 }
 .orbitbox {
   position: relative;
   height: 340px;
   display: grid;
   place-items: center;
-  border-top: 1px solid #999;
-  border-bottom: 1px solid #999;
+  border-top: 1px solid var(--line-color);
+  border-bottom: 1px solid var(--line-color);
   margin: 45px 0 55px;
   overflow: hidden;
   color: var(--main-text-color);
 }
-.orbitbox svg {
+.orbitbox svg.elt-orbit {
   height: 92%;
   max-width: 90%;
 }
-.orbit {
-  transform-origin: center;
-  animation: spin 24s linear infinite;
+.orbit-track {
+  fill: none;
+  stroke: var(--main-text-color);
+  stroke-width: 1.1;
 }
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+/* 위성은 모두 선택된 포인트 컬러, 겹치는 면적은 흰색 */
+.orbit-moons circle {
+  fill: var(--point-color);
+}
+.orbit-overlap {
+  fill: #fff;
+}
+/* 중앙 E: 흰색 고정, 라이트 모드에서는 검정 받침 */
+.orbit-logo,
+.orbit-logo path {
+  fill: #fff;
+}
+.orbit-logo-back {
+  fill: #272727;
+}
+@media (prefers-color-scheme: dark) {
+  .orbit-logo-back {
+    fill: transparent;
+  }
+  .hero-brand img {
+    filter: brightness(0) invert(1);
   }
 }
 .orbit-meta {
@@ -311,6 +553,15 @@ export default {
 #nav-desc {
   margin-top: 0;
 }
+/* 공지 두 칸의 왼쪽 끝을 칼럼 기준선에 맞춤 */
+#notice-desc .text-plane {
+  margin-left: 0;
+}
+@media (max-width: 699px) {
+  #notice-desc .text-plane {
+    width: 100%;
+  }
+}
 .orbit-end {
   left: auto;
   right: 0;
@@ -318,17 +569,17 @@ export default {
   bottom: 16px;
 }
 @media (max-width: 760px) {
-  .hero-meta,
+  #hero {
+    height: clamp(400px, 65svh, 580px);
+  }
   .hero-copy {
-    left: 6%;
+    font-size: clamp(38px, 11vw, 82px);
+  }
+  .hero-meta {
+    font-size: clamp(9px, 2.2vw, 11px);
   }
   .orbitbox {
-    height: 230px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .orbit {
-    animation: none;
+    height: 260px;
   }
 }
 </style>
