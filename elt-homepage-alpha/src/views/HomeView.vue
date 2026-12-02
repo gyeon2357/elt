@@ -10,7 +10,7 @@
     <!-- 2027 커버: 커서를 따라 움직이는 점 캔버스 (v6: 상단 워드마크 삭제) -->
     <section id="hero" ref="hero">
       <canvas ref="canvas" aria-hidden="true"></canvas>
-      <h2 class="hero-copy">
+      <h2 class="hero-copy" ref="copy">
         <i>Small things,</i><span class="strong-type" ref="strong">Strong<br />Graphics<span class="red">.</span></span>
       </h2>
       <div class="hero-meta hero-hint">MOVE YOUR CURSOR. MAKE A DIFFERENCE.</div>
@@ -203,11 +203,18 @@ function createDotField(hero, canvas) {
   }
 }
 
-// v6 커버 모션: Gallery 이미지 2개를 랜덤으로 골라 St|rong, Gra|phics 사이 틈으로 약 2.1초 열었다 닫음.
+// V9 커버 모션: "Strong" "Graphics" 글자 사이 무작위 위치 3곳(한 단어에 2곳)에 틈을 열고
+// 포인트 컬러 도형 1개 + Gallery 대표 이미지 2장을 무작위 순서로 보여 줌. 약 2.2초, 홈이 보이는 동안 10초마다 반복.
 // 서체는 index.html이 새로고침마다 고른 html[data-face]를 그대로 사용
+const APERTURE_SHAPES = [
+  '<circle cx="50" cy="40" r="32" fill="currentColor"/><circle cx="50" cy="40" r="13" fill="var(--bg-color,#eeede7)"/>',
+  '<g fill="none" stroke="currentColor" stroke-width="6"><ellipse cx="50" cy="40" rx="39" ry="13"/><ellipse cx="50" cy="40" rx="39" ry="13" transform="rotate(60 50 40)"/><ellipse cx="50" cy="40" rx="39" ry="13" transform="rotate(120 50 40)"/></g>',
+  '<path fill="currentColor" d="M50 0L59 28L90 10L72 35L100 40L72 48L90 70L59 54L50 80L41 54L10 70L28 48L0 40L28 35L10 10L41 28Z"/>'
+]
 function createAperture(el, loadImages) {
-  if (!el || reducedMotion().matches) return () => {}
-  let raf = 0, stopped = false
+  if (!el) return () => {}
+  const reduced = reducedMotion()
+  let raf = 0, stopped = false, playing = false, intervalId = 0
   const original = el.innerHTML
   const shuffle = (a) => {
     for (let i = a.length - 1; i > 0; i--) {
@@ -216,63 +223,106 @@ function createAperture(el, loadImages) {
     }
     return a
   }
-  const fontsReady = document.fonts
-    ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))])
-    : Promise.resolve()
-  const start = async () => {
-    const [urls] = await Promise.all([loadImages().catch(() => []), fontsReady])
-    if (stopped || !el.isConnected || !el.getClientRects().length) return
+  const visible = () => !stopped && el.isConnected && el.getClientRects().length > 0 && !document.hidden
+  // 이미지 목록은 한 번만 불러와 재사용
+  let images = null
+  const getImages = async () => {
+    if (!images) images = await loadImages().catch(() => [])
+    return images
+  }
+  const words = ['Strong', 'Graphics']
+  const pickPositions = () => {
+    const double = Math.floor(Math.random() * 2)
+    return words.map((w, i) =>
+      shuffle(Array.from({ length: w.length - 1 }, (_, j) => j + 1))
+        .slice(0, i === double ? 2 : 1)
+        .sort((a, b) => a - b)
+    )
+  }
+  const play = async () => {
+    if (playing || !visible() || reduced.matches) return
+    playing = true
+    const urls = await getImages()
     const picks = shuffle([...new Set(urls.filter(Boolean))]).slice(0, 2)
-    if (!picks.length) return
-    while (picks.length < 2) picks.push(picks[0])
+    // 직전과 같은 틈 위치 조합은 피함
+    let positions = pickPositions()
+    try {
+      const prev = sessionStorage.getItem('elt-aperture-positions')
+      while (JSON.stringify(positions) === prev) positions = pickPositions()
+      sessionStorage.setItem('elt-aperture-positions', JSON.stringify(positions))
+    } catch (e) {}
+    const contents = shuffle([{ shape: true }, ...picks.map((src) => ({ src }))])
     const slots = [], lines = []
-    const gap = (src) => {
+    let cursor = 0
+    const gap = (item) => {
       const box = document.createElement('span')
       box.className = 'elt-aperture-window'
       box.setAttribute('aria-hidden', 'true')
-      const img = new Image()
-      img.alt = ''
-      img.src = src
-      box.append(img)
+      let img = null
+      if (item.shape) {
+        box.innerHTML =
+          '<svg viewBox="0 0 100 80" aria-hidden="true">' +
+          APERTURE_SHAPES[Math.floor(Math.random() * APERTURE_SHAPES.length)] +
+          '</svg>'
+      } else {
+        img = new Image()
+        img.alt = ''
+        img.src = item.src
+        box.append(img)
+      }
       slots.push({ box, img })
       return box
     }
-    const line = (parts) => {
+    const nodes = words.map((w, i) => {
       const l = document.createElement('span')
       l.className = 'elt-aperture-line'
       const pair = document.createElement('span')
       pair.className = 'elt-aperture-pair'
-      pair.append(...parts)
+      let from = 0
+      for (const pos of positions[i]) {
+        pair.append(w.slice(from, pos))
+        if (contents[cursor]) pair.append(gap(contents[cursor++]))
+        from = pos
+      }
+      pair.append(w.slice(from))
+      if (i === 1) {
+        const dot = document.createElement('span')
+        dot.className = 'red'
+        dot.textContent = '.'
+        pair.append(dot)
+      }
       l.append(pair)
       lines.push({ l, pair })
       return l
-    }
-    const dot = document.createElement('span')
-    dot.className = 'red'
-    dot.textContent = '.'
-    const a = line(['St', gap(picks[0]), 'rong'])
-    const b = line(['Gra', gap(picks[1]), 'phics', dot])
+    })
     // 이미지 디코딩은 최대 0.45초만 기다림
     await Promise.all(
-      slots.map(({ img }) =>
-        Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 450))])
-      )
+      slots
+        .filter((s) => s.img)
+        .map(({ img }) => Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 450))]))
     )
-    if (stopped || reducedMotion().matches || !el.isConnected) return
-    el.replaceChildren(a, b)
-    const em = parseFloat(getComputedStyle(el).fontSize)
+    if (reduced.matches || !visible()) {
+      playing = false
+      return
+    }
+    el.replaceChildren(...nodes)
     const ease = (x) => x * x * (3 - 2 * x)
     const t0 = performance.now()
     const frame = (now) => {
-      if (stopped) return
       const t = now - t0
-      if (reducedMotion().matches || t >= 2100) {
+      if (stopped) return
+      if (reduced.matches || t >= 2200 || !visible()) {
         el.innerHTML = original
+        playing = false
         return
       }
-      const p = Math.max(0, Math.min(1, (t - 80) / 1950))
-      const open = p < 0.23 ? ease(p / 0.23) : p < 0.76 ? 1 : 1 - ease((p - 0.76) / 0.24)
-      for (const s of slots) s.box.style.width = open * em * 0.8 + 'px'
+      const em = parseFloat(getComputedStyle(el).fontSize)
+      // 틈마다 65ms씩 늦게 열림
+      slots.forEach((s, i) => {
+        const p = Math.max(0, Math.min(1, (t - 60 - i * 65) / 1900))
+        const open = p < 0.23 ? ease(p / 0.23) : p < 0.73 ? 1 : 1 - ease((p - 0.73) / 0.27)
+        s.box.style.width = open * em * 0.8 + 'px'
+      })
       // 틈이 열려도 줄이 칼럼을 넘지 않도록 가로로만 축소
       for (const { l, pair } of lines) {
         pair.style.transform = 'none'
@@ -283,10 +333,102 @@ function createAperture(el, loadImages) {
     }
     raf = requestAnimationFrame(frame)
   }
-  start()
+  const onVisibility = () => {
+    if (!document.hidden) play()
+  }
+  const fontsReady = document.fonts
+    ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))])
+    : Promise.resolve()
+  fontsReady.then(() => {
+    if (stopped) return
+    play()
+    intervalId = setInterval(play, 10000)
+    document.addEventListener('visibilitychange', onVisibility)
+  })
   return () => {
     stopped = true
+    clearInterval(intervalId)
     cancelAnimationFrame(raf)
+    document.removeEventListener('visibilitychange', onVisibility)
+    if (playing) el.innerHTML = original
+  }
+}
+
+// V9 Duo(폴더블) 펼침 모션: 화면이 두 영역(viewport segments)으로 바뀌거나
+// 터치 기기에서 폭이 1.55배·180px 이상 급증하면, 문구를 오른쪽 영역 위치·크기에서 시작해 제자리로 이동.
+// 힌지 각도는 읽지 않음. 일반 데스크톱 창 크기 조절에는 동작하지 않음
+function createDuoOpening(hero, copy) {
+  if (!hero || !copy || typeof ResizeObserver === 'undefined') return () => {}
+  const reduced = reducedMotion()
+  let last = hero.clientWidth, timer = 0, animations = [], active = false
+  const segments = () => {
+    try {
+      return Array.from(window.visualViewport?.segments || window.getWindowSegments?.() || []).sort(
+        (a, b) => a.left - b.left
+      )
+    } catch (e) {
+      return []
+    }
+  }
+  const cancel = () => {
+    clearTimeout(timer)
+    animations.forEach((a) => a.cancel())
+    animations = []
+    copy.style.removeProperty('translate')
+    copy.style.removeProperty('scale')
+    copy.style.removeProperty('transform-origin')
+    active = false
+  }
+  const opening = (oldWidth) => {
+    if (reduced.matches || !hero.getClientRects().length) return
+    cancel()
+    active = true
+    const total = hero.clientWidth, rect = hero.getBoundingClientRect(), seg = segments()
+    const right = seg.length > 1 ? seg[1].left - rect.left : total / 2
+    const left = parseFloat(getComputedStyle(copy).left) || 0
+    const rightWidth = Math.max(1, total - right)
+    const oldGutter = Math.min(left, oldWidth * 0.07)
+    const dx = Math.max(0, right + oldGutter - left)
+    const factor = Math.min(1, Math.max(0.3, (rightWidth - 2 * oldGutter) / Math.max(1, copy.scrollWidth)))
+    copy.style.transformOrigin = 'left center'
+    copy.style.translate = dx + 'px 0px'
+    copy.style.scale = String(factor)
+    // 오른쪽 위치에서 260ms 머문 뒤 760ms 동안 제자리로
+    timer = setTimeout(() => {
+      if (!active) return
+      animations = [
+        copy.animate(
+          [
+            { translate: dx + 'px 0px', scale: String(factor) },
+            { translate: '0px 0px', scale: '1' }
+          ],
+          { duration: 760, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' }
+        )
+      ]
+      Promise.allSettled(animations.map((a) => a.finished)).then(() => {
+        if (active) cancel()
+      })
+    }, 260)
+  }
+  let wasDual = segments().length > 1
+  const changed = () => {
+    const width = hero.clientWidth
+    if (!width) return
+    const dual = segments().length > 1
+    const old = last
+    last = width
+    const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0
+    if ((dual && !wasDual) || (touch && old >= 280 && width >= old * 1.55 && width - old >= 180)) opening(old)
+    else if (width < old * 0.7) cancel()
+    wasDual = dual
+  }
+  const ro = new ResizeObserver(changed)
+  ro.observe(hero)
+  window.visualViewport?.addEventListener('resize', changed)
+  return () => {
+    cancel()
+    ro.disconnect()
+    window.visualViewport?.removeEventListener('resize', changed)
   }
 }
 
@@ -396,6 +538,7 @@ export default {
     this.stops = [
       createDotField(this.$refs.hero, this.$refs.canvas),
       createAperture(this.$refs.strong, () => this.fetchGalleryImages()),
+      createDuoOpening(this.$refs.hero, this.$refs.copy),
       createOrbit(this.$refs.orbit)
     ]
   },
@@ -506,6 +649,14 @@ export default {
   position: relative;
   letter-spacing: 0;
   line-height: 0;
+}
+/* 도형 틈: 포인트 컬러 */
+.strong-type :deep(.elt-aperture-window svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--point-color);
 }
 .strong-type :deep(.elt-aperture-window img) {
   position: absolute;
