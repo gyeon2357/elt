@@ -2363,8 +2363,15 @@ button#scroll-to-top p {
 .elt-icon-gallery { --icon: url(../img/icon-gallery.svg); }
 
 /* List/Gallery 전환 버튼: 현재 보기와 hover를 포인트 컬러로 (기존 레드 고정 필터 대체) */
+/* script.js가 스크롤 시 .switch를 display:block으로 바꾸므로
+   버튼은 inline-block으로 두어 block·flex 어느 쪽이어도 가로로 나란히 배치 */
+.switch {
+  white-space: nowrap;
+  line-height: 0;
+}
 .switch a {
-  display: block;
+  display: inline-block;
+  vertical-align: middle;
   color: var(--main-text-color);
   transition: color 0.25s ease-in-out;
 }
