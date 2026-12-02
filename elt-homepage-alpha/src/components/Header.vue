@@ -1,5 +1,5 @@
 <template>
-  <header id="header">
+  <header id="header" :class="{ 'is-home': route.path === '/' }">
     <!-- 로고: 1440px 이상 가로형 워드마크, 그 미만 E 심볼 (style.css 2027 V2 블록) -->
     <h1 id="header-left"
         class="header-col">
@@ -99,5 +99,7 @@
 </template>
 
 <script setup>
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRoute } from 'vue-router'
+
+const route = useRoute()
 </script>

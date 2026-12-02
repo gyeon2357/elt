@@ -1,5 +1,5 @@
 <template>
-  <footer id="footer">
+  <footer id="footer" :class="{ 'is-home': route.path === '/' }">
     <div id="footer-contact-credits">
       <div class="footer-col">
         <a class="out main-title-text text-plane text-plane-is-link footer-title">Social</a>
@@ -70,6 +70,10 @@ const isCurrentAboutPage = computed(() => route.path.startsWith('/about'))
   row-gap: 1rem;
   position: relative;
   z-index: 2;
+}
+/* v6: 홈에서는 홈 본문과 같이 화면 폭에 맞춤(좌우 여백 --elt-edge만 남김) */
+#footer.is-home #footer-contact-credits {
+  width: calc(100% - 2 * var(--elt-edge));
 }
 
 .footer-col {

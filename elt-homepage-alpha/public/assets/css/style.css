@@ -2636,3 +2636,21 @@ button#scroll-to-top p {
     scroll-behavior: auto !important;
   }
 }
+
+/* ── v6: 메뉴 서체를 시안과 같은 Helvetica Bold(700)로 ── */
+#header .elt-desktop-nav,
+#header .menu__box {
+  font-family: Helvetica, Arial, 'Apple SD Gothic Neo', sans-serif;
+  font-weight: 700;
+}
+
+/* ── v6: 홈 헤더는 화면 폭 본문에 맞춤 ──
+   로고 왼쪽 끝 = 본문 왼쪽 끝, 메뉴 오른쪽 끝(About) = 본문 오른쪽 끝, 로고와 메뉴 사이 32px */
+@media (min-width: 900px) {
+  #header.is-home {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  #header.is-home .elt-desktop-nav {
+    grid-column: 2;
+  }
+}

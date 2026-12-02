@@ -7,12 +7,11 @@
     <canvas id="springydemo"></canvas>
   </span> -->
   <div id="home-content" data-namespace="home">
-    <!-- 2027 V2 커버: 제공 SVG 워드마크 + 커서를 따라 움직이는 점 캔버스 -->
+    <!-- 2027 커버: 커서를 따라 움직이는 점 캔버스 (v6: 상단 워드마크 삭제) -->
     <section id="hero" ref="hero">
       <canvas ref="canvas" aria-hidden="true"></canvas>
-      <div class="hero-brand"><img src="/assets/img/elt-wordmark.svg" alt="Every Little Thing" /></div>
       <h2 class="hero-copy">
-        <i>Small things,</i><span class="strong-type" ref="strong">strong<br />graphics<span class="red">.</span></span>
+        <i>Small things,</i><span class="strong-type" ref="strong">Strong<br />Graphics<span class="red">.</span></span>
       </h2>
       <div class="hero-meta hero-hint">MOVE YOUR CURSOR. MAKE A DIFFERENCE.</div>
     </section>
@@ -204,68 +203,87 @@ function createDotField(hero, canvas) {
   }
 }
 
-// "strong graphics." 글자별 셔플: 세 서체 사이를 오가다 index.html에서 고른 서체(data-face)로 정착
-function createTypeShuffle(el) {
+// v6 커버 모션: Gallery 이미지 2개를 랜덤으로 골라 St|rong, Gra|phics 사이 틈으로 약 2.1초 열었다 닫음.
+// 서체는 index.html이 새로고침마다 고른 html[data-face]를 그대로 사용
+function createAperture(el, loadImages) {
   if (!el || reducedMotion().matches) return () => {}
-  const faces = ['wide', 'condensed', 'geometric']
   let raf = 0, stopped = false
   const original = el.innerHTML
-  const start = () => {
-    if (stopped || !el.isConnected) return
-    const target = document.documentElement.dataset.face || 'wide'
-    const glyphs = []
-    el.replaceChildren()
-    ;['strong', 'graphics'].forEach((word, k) => {
-      const line = document.createElement('span')
-      line.className = 'elt-word'
-      el.append(line)
-      Array.from(word).forEach((ch, i) => {
-        const g = document.createElement('span')
-        g.className = 'elt-letter'
-        g.textContent = ch
-        line.append(g)
-        glyphs.push({ g, stop: 650 + i * 85 + k * 120 + Math.random() * 150, next: 0 })
-      })
-      if (k) {
-        const dot = document.createElement('span')
-        dot.className = 'red'
-        dot.textContent = '.'
-        line.append(dot)
-      }
-    })
-    // 서체가 바뀌어도 줄 길이가 흔들리지 않도록 글자 폭 고정
-    glyphs.forEach(({ g }) => { g.style.width = g.getBoundingClientRect().width + 'px' })
+  const shuffle = (a) => {
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[a[i], a[j]] = [a[j], a[i]]
+    }
+    return a
+  }
+  const fontsReady = document.fonts
+    ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 600))])
+    : Promise.resolve()
+  const start = async () => {
+    const [urls] = await Promise.all([loadImages().catch(() => []), fontsReady])
+    if (stopped || !el.isConnected || !el.getClientRects().length) return
+    const picks = shuffle([...new Set(urls.filter(Boolean))]).slice(0, 2)
+    if (!picks.length) return
+    while (picks.length < 2) picks.push(picks[0])
+    const slots = [], lines = []
+    const gap = (src) => {
+      const box = document.createElement('span')
+      box.className = 'elt-aperture-window'
+      box.setAttribute('aria-hidden', 'true')
+      const img = new Image()
+      img.alt = ''
+      img.src = src
+      box.append(img)
+      slots.push({ box, img })
+      return box
+    }
+    const line = (parts) => {
+      const l = document.createElement('span')
+      l.className = 'elt-aperture-line'
+      const pair = document.createElement('span')
+      pair.className = 'elt-aperture-pair'
+      pair.append(...parts)
+      l.append(pair)
+      lines.push({ l, pair })
+      return l
+    }
+    const dot = document.createElement('span')
+    dot.className = 'red'
+    dot.textContent = '.'
+    const a = line(['St', gap(picks[0]), 'rong'])
+    const b = line(['Gra', gap(picks[1]), 'phics', dot])
+    // 이미지 디코딩은 최대 0.45초만 기다림
+    await Promise.all(
+      slots.map(({ img }) =>
+        Promise.race([img.decode().catch(() => {}), new Promise((r) => setTimeout(r, 450))])
+      )
+    )
+    if (stopped || reducedMotion().matches || !el.isConnected) return
+    el.replaceChildren(a, b)
+    const em = parseFloat(getComputedStyle(el).fontSize)
+    const ease = (x) => x * x * (3 - 2 * x)
     const t0 = performance.now()
     const frame = (now) => {
       if (stopped) return
       const t = now - t0
-      let pending = false
-      glyphs.forEach((o) => {
-        if (t >= o.stop) o.g.dataset.shuffle = target
-        else {
-          pending = true
-          if (t >= o.next) {
-            o.g.dataset.shuffle = faces[Math.floor(Math.random() * 3)]
-            o.next = t + 65 + Math.random() * 80
-          }
-        }
-      })
-      if (pending) raf = requestAnimationFrame(frame)
-      else el.innerHTML = original
+      if (reducedMotion().matches || t >= 2100) {
+        el.innerHTML = original
+        return
+      }
+      const p = Math.max(0, Math.min(1, (t - 80) / 1950))
+      const open = p < 0.23 ? ease(p / 0.23) : p < 0.76 ? 1 : 1 - ease((p - 0.76) / 0.24)
+      for (const s of slots) s.box.style.width = open * em * 0.8 + 'px'
+      // 틈이 열려도 줄이 칼럼을 넘지 않도록 가로로만 축소
+      for (const { l, pair } of lines) {
+        pair.style.transform = 'none'
+        const width = pair.getBoundingClientRect().width
+        pair.style.transform = 'scaleX(' + Math.min(1, l.clientWidth / Math.max(1, width)) + ')'
+      }
+      raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
   }
-  // 웹폰트(Archivo Black·Anton·Space Grotesk) 로드 후 시작, 최대 1.2초 대기
-  if (document.fonts) {
-    Promise.race([
-      Promise.allSettled(
-        ['900 48px "Archivo Black"', '400 48px Anton', '700 48px "Space Grotesk"'].map((f) =>
-          document.fonts.load(f)
-        )
-      ),
-      new Promise((r) => setTimeout(r, 1200))
-    ]).then(start)
-  } else start()
+  start()
   return () => {
     stopped = true
     cancelAnimationFrame(raf)
@@ -351,6 +369,17 @@ export default {
 
       return this.$axios.get('/contents?' + qq).then(({ data }) => data)
     },
+    // 커버 모션용: Gallery 페이지와 같은 프로젝트 목록의 대표 이미지 URL
+    async fetchGalleryImages() {
+      const list = await this.fetchArticleList({
+        filter: { category: 'project', isActivated: true },
+        sort: { publishedDate: -1 },
+        limit: 500
+      })
+      return list
+        .filter((p) => p.mainImg)
+        .map((p) => `https://resize.samworks.io/crop/450/webp/${p.mainImg}`)
+    },
     async reload() {
       this.fetchArticleList({
         filter: { category: 'notice' },
@@ -366,7 +395,7 @@ export default {
     effect()
     this.stops = [
       createDotField(this.$refs.hero, this.$refs.canvas),
-      createTypeShuffle(this.$refs.strong),
+      createAperture(this.$refs.strong, () => this.fetchGalleryImages()),
       createOrbit(this.$refs.orbit)
     ]
   },
@@ -397,22 +426,12 @@ export default {
   touch-action: pan-y;
 }
 /* 커버 좌측 기준선 = 헤더 로고 좌측(--elt-edge) */
-.hero-brand,
 .hero-meta,
 .hero-copy {
   position: absolute;
   left: var(--elt-edge);
   right: var(--elt-edge);
   pointer-events: none;
-}
-.hero-brand {
-  top: 24px;
-}
-.hero-brand img {
-  display: block;
-  width: clamp(150px, 21vw, 280px);
-  max-width: 100%;
-  height: auto;
 }
 .hero-meta {
   font-size: 11px;
@@ -465,37 +484,54 @@ export default {
   font-weight: 700;
   letter-spacing: -0.085em;
 }
-/* 셔플 중 JS가 만드는 글자 span (scoped 속성이 없으므로 :deep 사용) */
-.strong-type :deep(.elt-word) {
+/* v6 개방 모션 중 JS가 만드는 요소 (scoped 속성이 없으므로 :deep 사용) */
+.strong-type :deep(.elt-aperture-line) {
   display: block;
   white-space: nowrap;
-}
-.strong-type :deep(.elt-letter) {
-  display: inline-block;
-  vertical-align: baseline;
-  white-space: pre;
+  transform-origin: left center;
   line-height: inherit;
 }
-.strong-type :deep(.elt-letter[data-shuffle='wide']) {
-  font-family: 'Archivo Black', 'Arial Black', Arial, sans-serif;
-  font-weight: 900;
+.strong-type :deep(.elt-aperture-pair) {
+  display: inline-block;
+  white-space: nowrap;
+  transform-origin: left center;
+  vertical-align: baseline;
 }
-.strong-type :deep(.elt-letter[data-shuffle='condensed']) {
-  font-family: Anton, Impact, 'Arial Narrow', sans-serif;
-  font-weight: 400;
+.strong-type :deep(.elt-aperture-window) {
+  display: inline-block;
+  width: 0;
+  height: 0.76em;
+  overflow: hidden;
+  vertical-align: -0.025em;
+  position: relative;
+  letter-spacing: 0;
+  line-height: 0;
 }
-.strong-type :deep(.elt-letter[data-shuffle='geometric']) {
-  font-family: 'Space Grotesk', Helvetica, Arial, sans-serif;
-  font-weight: 700;
+.strong-type :deep(.elt-aperture-window img) {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 100%;
+  width: auto;
+  max-width: none;
+  object-fit: cover;
+  aspect-ratio: 1.3;
+  display: block;
+}
+@media (prefers-reduced-motion: reduce) {
+  .strong-type :deep(.elt-aperture-window) {
+    display: none;
+  }
 }
 .hero-copy :deep(.red) {
   color: var(--point-color);
 }
 
-/* 본문 칼럼: 헤더 메뉴·푸터와 같은 폭(--elt-column) */
+/* v6: 홈 본문은 화면 폭에 맞춤(좌우 여백 --elt-edge만 남김). 다른 페이지는 960px 칼럼 유지 */
 #back-text,
 #notice {
-  width: var(--elt-column);
+  width: calc(100% - 2 * var(--elt-edge));
   margin: 0 auto;
   padding: 0;
 }
@@ -537,9 +573,6 @@ export default {
 @media (prefers-color-scheme: dark) {
   .orbit-logo-back {
     fill: transparent;
-  }
-  .hero-brand img {
-    filter: brightness(0) invert(1);
   }
 }
 .orbit-meta {
