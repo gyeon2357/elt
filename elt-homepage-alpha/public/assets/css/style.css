@@ -2273,6 +2273,8 @@ div.about-box {
 
   /* 좌우 여백, 로고 칸(rail), 본문 칼럼(최대 960px) */
   --gutter: clamp(24px, 6vw, 88px);
+  /* V14: 2열(DUO) 홈 배치의 칸 간격 */
+  --elt-duo-gap: clamp(24px, 3vw, 48px);
   --elt-edge: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
   --elt-rail: 74px;
   --elt-column: min(960px, calc(100vw - 2 * var(--elt-edge) - 2 * var(--elt-rail)));
@@ -2303,7 +2305,7 @@ div.about-box {
 /* 다크 모드: OS 설정을 자동으로 따름 (Safari 포함, 선택 UI 없음) */
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg-color: #30302b;
+    --bg-color: #2c2c2c;
     --main-text-color: #f0eee7;
     --point-color: #ff6945;
     --on-point: #171717;
@@ -2316,9 +2318,9 @@ div.about-box {
     --primary-color-90: #3b3b35;
     --primary-color-95: #45453e;
 
-    --bg-fade-0: rgba(48, 48, 43, 0);
-    --bg-fade-40: rgba(48, 48, 43, 0.4);
-    --bg-fade-50: rgba(48, 48, 43, 0.5);
+    --bg-fade-0: rgba(44, 44, 44, 0);
+    --bg-fade-40: rgba(44, 44, 44, 0.4);
+    --bg-fade-50: rgba(44, 44, 44, 0.5);
     --line-color: #85847b;
     --muted-color: #bcbab0;
     --dot-a: #77776e;
@@ -2660,4 +2662,19 @@ button#scroll-to-top p {
   #header.is-home .elt-desktop-nav {
     grid-column: 2;
   }
+}
+
+/* V18 펼침 전환: HomeView가 body에 잠시 띄우는 커버 문구·소개글 복제본 */
+.elt-transition-ghost {
+  position: fixed;
+  margin: 0;
+  z-index: 151;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+/* V14: 홈 2열(DUO) 배치의 푸터는 폭과 관계없이 Social | Contact 두 칸, 칸 간격은 본문과 같음 */
+html[data-elt-duo='1'] #footer.is-home #footer-contact-credits {
+  display: grid !important;
+  column-gap: var(--elt-duo-gap);
 }

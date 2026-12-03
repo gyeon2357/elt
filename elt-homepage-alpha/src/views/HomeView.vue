@@ -7,26 +7,30 @@
     <canvas id="springydemo"></canvas>
   </span> -->
   <div id="home-content" data-namespace="home">
-    <!-- 2027 커버: 커서를 따라 움직이는 점 캔버스. V12: 상단 워드마크 자리에 두 줄 슬로건 -->
-    <section id="hero" ref="hero">
-      <canvas ref="canvas" aria-hidden="true"></canvas>
-      <div class="hero-meta hero-brand" ref="brand">
-        <span class="elt-cover-slogan" ref="slogan">every.little.thing<br />is gona be Alright.</span>
-      </div>
-      <h2 class="hero-copy" ref="copy">
-        <i ref="small">Small things,</i><span class="strong-type" ref="strong">Strong<br />Graphics<span class="red">.</span></span>
-      </h2>
-      <div class="hero-meta hero-hint">MOVE YOUR CURSOR. MAKE A DIFFERENCE.</div>
-    </section>
-    <section id="back-text">
-      <div>
+    <!-- V18: 한 열 화면에서는 커버 아래 소개글, 2열(DUO) 화면에서는 커버 | 소개글 -->
+    <div class="elt-opening">
+      <!-- 2027 커버: 커서를 따라 움직이는 점 캔버스. V12: 상단 워드마크 자리에 두 줄 슬로건 -->
+      <section id="hero" ref="hero">
+        <canvas ref="canvas" aria-hidden="true"></canvas>
+        <div class="hero-meta hero-brand">
+          <span class="elt-cover-slogan">every.little.thing<br />is gona be Alright.</span>
+        </div>
+        <h2 class="hero-copy" ref="copy">
+          <i>Small things,</i><span class="strong-type" ref="strong">Strong<br />Graphics<span class="red">.</span></span>
+        </h2>
+        <div class="hero-meta hero-hint">MOVE YOUR CURSOR. MAKE A DIFFERENCE.</div>
+      </section>
+      <div class="elt-intro-side" ref="introSide">
         <div id="intro-desc">
-          <div class="text-plane">
+          <div class="text-plane" ref="intro">
             Every.little.thing we does. And you know the things we does. graphic design lab. &gt;
             since 2012
           </div>
         </div>
       </div>
+    </div>
+    <section id="back-text">
+      <div class="elt-feature-grid">
       <div class="orbitbox">
         <div class="orbit-meta">02 / GRAPHIC STUDY — IN ORBIT</div>
         <!-- 타원 3개·위성 3개가 각각 독립적으로 움직임 (createOrbit), 중앙 E 심볼은 흰색 고정 -->
@@ -59,6 +63,19 @@
           </svg>
         </svg>
         <div class="orbit-meta orbit-end">LITTLE THINGS. BIG IDEAS.</div>
+      </div>
+      <!-- V14: 최신 프로젝트 1건 (Gallery와 같은 목록의 첫 항목) -->
+      <section class="elt-latest" aria-label="Latest project">
+        <div class="elt-latest-heading">03 / LATEST PROJECT</div>
+        <RouterLink class="elt-latest-link" :to="latest ? '/project/' + latest._id : '/project/gallery'">
+          <div class="elt-latest-media" v-if="latest?.mainImg">
+            <img :src="`https://resize.samworks.io/crop/1200/webp/${latest.mainImg}`" :alt="latest.title" />
+          </div>
+          <div class="elt-latest-caption">
+            <span class="elt-latest-title">{{ latest?.title || 'Latest project' }}</span><span aria-hidden="true">↗</span>
+          </div>
+        </RouterLink>
+      </section>
       </div>
       <div>
         <div id="nav-desc">
@@ -219,8 +236,8 @@ function createAperture(el, loadImages) {
   const reduced = reducedMotion()
   let raf = 0, stopped = false, playing = false, intervalId = 0
   let original = el.innerHTML
-  const hero = el.closest('#hero')
-  const isHalf = () => hero?.dataset.eltHalf === '1'
+  // V18 펼침 전환 중에는 모션을 쉼
+  const unfolding = () => document.documentElement.dataset.eltUnfold === '1'
   const shuffle = (a) => {
     for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
@@ -228,9 +245,8 @@ function createAperture(el, loadImages) {
     }
     return a
   }
-  // 폴더블 반 접힘(가로 분할) 배치 중에는 모션을 쉼
   const visible = () =>
-    !stopped && el.isConnected && el.getClientRects().length > 0 && !document.hidden && !isHalf()
+    !stopped && el.isConnected && el.getClientRects().length > 0 && !document.hidden && !unfolding()
   // 이미지 목록은 한 번만 불러와 재사용
   let images = null
   const getImages = async () => {
@@ -320,8 +336,7 @@ function createAperture(el, loadImages) {
       const t = now - t0
       if (stopped) return
       if (reduced.matches || t >= 2200 || !visible()) {
-        // 반 접힘으로 바뀐 경우 문구는 그쪽 스크립트가 다시 그림
-        if (!isHalf()) el.innerHTML = original
+        el.innerHTML = original
         playing = false
         return
       }
@@ -359,194 +374,209 @@ function createAperture(el, loadImages) {
     clearInterval(intervalId)
     cancelAnimationFrame(raf)
     document.removeEventListener('visibilitychange', onVisibility)
-    if (playing && !isHalf()) el.innerHTML = original
+    if (playing) el.innerHTML = original
   }
 }
 
-// V12 Duo(폴더블) 펼침 모션: 화면이 두 영역(viewport segments)으로 바뀌거나
-// 터치 기기에서 폭이 1.55배·180px 이상 급증하면, 펼치기 전 한 화면일 때의 위치·글자 크기를
-// 오른쪽 화면 기준으로 260ms 유지한 뒤 760ms 동안 새 위치·크기로 이동.
-// 힌지 각도는 읽지 않음. 일반 데스크톱 창 크기 조절에는 동작하지 않음
+// V14~V18 2열(DUO) 홈 배치. 아래 조건이면 html[data-elt-duo="1"]로 커버 | 소개글, 궤도 | 최신 프로젝트 등을 2열로 배치
+// - 폴더블이 화면을 좌우 두 영역(viewport segments)으로 알려 줄 때
+// - 창 폭 1920px 이상
+// - 창 폭 600~1200px이고 가로/세로 비율 0.72~1.65 (펼친 폴더블·태블릿·정사각형에 가까운 창)
 function viewportSegments() {
   try {
-    return Array.from(window.visualViewport?.segments || window.getWindowSegments?.() || []).sort(
-      (a, b) => a.left - b.left
-    )
+    return Array.from(
+      window.viewport?.segments || window.visualViewport?.segments || window.getWindowSegments?.() || []
+    ).sort((a, b) => (a.left ?? a.x ?? 0) - (b.left ?? b.x ?? 0))
   } catch (e) {
     return []
   }
 }
-function createDuoOpening(hero, copy, brand, slogan) {
-  if (!hero || !copy || !brand || !slogan || typeof ResizeObserver === 'undefined') return () => {}
-  const reduced = reducedMotion()
-  let timer = 0, animations = [], generation = 0, active = false
-  const geometry = () => {
-    const c = getComputedStyle(copy), l = getComputedStyle(brand)
-    return {
-      width: hero.clientWidth,
-      cx: parseFloat(c.left) || 0,
-      lx: parseFloat(l.left) || 0,
-      cy: parseFloat(c.top) || 0,
-      ly: parseFloat(l.top) || 0,
-      font: parseFloat(c.fontSize),
-      sloganWidth: slogan.getBoundingClientRect().width,
-      copyWidth: copy.clientWidth
-    }
-  }
-  let previous = geometry(), wasDual = viewportSegments().length > 1
-  const cancel = () => {
-    generation++
-    clearTimeout(timer)
-    animations.forEach((a) => a.cancel())
-    animations = []
-    copy.style.removeProperty('right')
-    active = false
-  }
-  const opening = (old) => {
-    if (reduced.matches || !hero.getClientRects().length) return
-    cancel()
-    const token = generation
-    active = true
-    const target = geometry(), rect = hero.getBoundingClientRect(), seg = viewportSegments()
-    const origin = Math.max(0, seg.length > 1 ? seg[1].left - rect.left : target.width - old.width)
-    const hold = {
-      copy: { translate: `${origin + old.cx - target.cx}px ${old.cy - target.cy}px`, fontSize: old.font + 'px', width: old.copyWidth + 'px' },
-      brand: { left: origin + old.lx + 'px', top: old.ly + 'px' },
-      slogan: { width: old.sloganWidth + 'px' }
-    }
-    const end = {
-      copy: { translate: '0px 0px', fontSize: target.font + 'px', width: target.copyWidth + 'px' },
-      brand: { left: target.lx + 'px', top: target.ly + 'px' },
-      slogan: { width: target.sloganWidth + 'px' }
-    }
-    const items = [
-      [copy, hold.copy, end.copy],
-      [brand, hold.brand, end.brand],
-      [slogan, hold.slogan, end.slogan]
-    ]
-    // 문구 위치는 left·top 대신 translate로 이동
-    // (WebKit은 font-size와 함께 애니메이션하는 left·top을 무시함). 오른쪽 고정은 애니메이션 동안만 해제
-    copy.style.right = 'auto'
-    // 펼치기 전 한 화면일 때의 크기·좌표를 오른쪽 화면에서 그대로 유지
-    animations = items.map(([e, a]) => e.animate([a, a], { duration: 260, fill: 'both' }))
-    timer = setTimeout(() => {
-      if (token !== generation || !active) return
-      const held = animations
-      animations = items.map(([e, a, b]) =>
-        e.animate([a, b], { duration: 760, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'both' })
-      )
-      held.forEach((a) => a.cancel())
-      Promise.allSettled(animations.map((a) => a.finished)).then(() => {
-        if (token === generation) cancel()
-      })
-    }, 260)
-  }
-  const changed = () => {
-    if (hero.dataset.eltHalf === '1') {
-      cancel()
-      return
-    }
-    const width = hero.clientWidth
-    if (!width) return
-    const dual = viewportSegments().length > 1, old = previous
-    const touch = matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints > 0
-    if ((dual && !wasDual) || (touch && old.width >= 280 && width >= old.width * 1.55 && width - old.width >= 180))
-      opening(old)
-    else if (width < old.width * 0.7) cancel()
-    if (!active) previous = geometry()
-    else if (width !== old.width) previous = { ...old, width }
-    wasDual = dual
-  }
-  const ro = new ResizeObserver(changed)
-  ro.observe(hero)
-  window.visualViewport?.addEventListener('resize', changed)
-  return () => {
-    cancel()
-    ro.disconnect()
-    window.visualViewport?.removeEventListener('resize', changed)
-  }
+function isDuoViewport() {
+  try {
+    if (matchMedia('(horizontal-viewport-segments: 2)').matches) return true
+    const seg = viewportSegments()
+    if (seg.some((s, i) => i && Math.abs((s.left ?? s.x ?? 0) - (seg[0].left ?? seg[0].x ?? 0)) > 100)) return true
+  } catch (e) {}
+  const w = innerWidth, ratio = w / Math.max(1, innerHeight)
+  return w >= 1920 || (w >= 600 && w <= 1200 && ratio >= 0.72 && ratio <= 1.65)
 }
 
-// V12 반 접힘(가로 분할) 배치: 폴더블이 접힘 자세(device posture: folded)이고 화면이 좌우 두 영역이면
-// "Small things,"는 왼쪽 화면, "Strong Graphics."는 오른쪽 화면에 한 줄로 배치. 힌지 각도 감지는 아님
-function createHalfPosture(hero, copy, small, strong) {
-  if (!hero || !copy || !small || !strong || typeof ResizeObserver === 'undefined') return () => {}
+function createDuoLayout({ hero, copy, strong, intro, introSide }) {
+  if (!hero || !copy || !strong || !intro || !introSide) return () => {}
+  const root = document.documentElement
+  const small = copy.querySelector('i')
   const reduced = reducedMotion()
-  const posture = navigator.devicePosture
-  const folded = matchMedia('(device-posture: folded)')
-  let half = false, animations = []
-  const stacked = strong.innerHTML
-  const horizontal = 'Strong Graphics<span class="red">.</span>'
-  const isHalf = () => {
-    const seg = viewportSegments()
-    return (
-      (posture?.type === 'folded' || folded.matches) &&
-      ((seg.length > 1 && Math.abs(seg[1].left - seg[0].left) > 100) ||
-        matchMedia('(horizontal-viewport-segments: 2)').matches)
-    )
-  }
-  // 두 줄이 각 화면 폭 안에 들어오도록 글자 크기를 최대 6번 줄여 맞춤
-  const fit = () => {
-    if (!half) return
-    const seg = viewportSegments(), rect = hero.getBoundingClientRect()
-    const left = seg.length > 1 ? seg[0].right - rect.left : hero.clientWidth / 2
-    const right = seg.length > 1 ? seg[1].left - rect.left : hero.clientWidth / 2
-    const g = parseFloat(getComputedStyle(copy).left) || 24
-    copy.style.setProperty('--elt-half-font', Math.min(76, hero.clientWidth * 0.075) + 'px')
-    strong.style.marginLeft = '0px'
-    for (let i = 0; i < 6; i++) {
-      const a = small.getBoundingClientRect().width, b = strong.getBoundingClientRect().width
-      const f = parseFloat(getComputedStyle(copy).fontSize)
-      const ratio = Math.min(1, (left - 2 * g) / Math.max(a, 1), (hero.clientWidth - right - 2 * g) / Math.max(b, 1))
-      if (ratio >= 0.999) break
-      copy.style.setProperty('--elt-half-font', Math.max(12, f * ratio * 0.98) + 'px')
+  let frame = 0, alignFrame = 0, saved = null, active = []
+
+  // 2열: 커버 칸 폭에 맞춰 문구 크기를 정하고, 넘치면 최대 4번 줄임 (개방 모션 중에는 건너뜀)
+  const fitDuo = () => {
+    copy.style.removeProperty('--elt-duo-font')
+    if (!hero.clientWidth) return
+    let f = Math.min(innerWidth >= 1920 ? 240 : 150, hero.clientWidth * 0.235)
+    copy.style.setProperty('--elt-duo-font', f + 'px')
+    if (copy.querySelector('.elt-aperture-window')) return
+    for (let i = 0; i < 4; i++) {
+      const w = Math.max(strong.scrollWidth, small.scrollWidth)
+      if (w <= copy.clientWidth) break
+      f *= (copy.clientWidth / w) * 0.98
+      copy.style.setProperty('--elt-duo-font', f + 'px')
     }
-    copy.style.justifyContent = 'flex-start'
-    strong.style.marginLeft = Math.max(0, right - small.getBoundingClientRect().width - 20) + 'px'
   }
-  const update = () => {
-    const next = isHalf()
-    if (next === half) {
-      fit()
+
+  // V18 모바일(760px 이하 한 열): 13.9vw를 기본으로 하되 가장 긴 단어가 칼럼 폭을 넘으면 줄임
+  const ctx = document.createElement('canvas').getContext('2d')
+  const fitMobile = () => {
+    copy.style.removeProperty('--elt-mobile-fit')
+    if (root.dataset.eltDuo !== '0' || innerWidth > 760) return
+    let f = parseFloat(getComputedStyle(copy).fontSize)
+    for (let j = 0; j < 4; j++) {
+      let max = 0
+      for (const [n, words] of [[small, ['Small things,']], [strong, ['Strong', 'Graphics.']]]) {
+        const c = getComputedStyle(n)
+        ctx.font = `${c.fontStyle} ${c.fontWeight} ${c.fontSize} ${c.fontFamily}`
+        const ls = parseFloat(c.letterSpacing) || 0
+        for (const w of words) max = Math.max(max, ctx.measureText(w).width + Math.max(0, w.length - 1) * ls)
+      }
+      if (max <= copy.clientWidth * 0.98) break
+      f *= (copy.clientWidth * 0.97) / max
+      copy.style.setProperty('--elt-mobile-fit', f + 'px')
+    }
+  }
+
+  // V17: 2열에서 오른쪽 소개글의 아래쪽 끝을 "Graphics." 아래쪽 끝에 맞춤
+  const alignIntro = () => {
+    if (root.dataset.eltDuo !== '1') {
+      introSide.style.removeProperty('--elt-intro-bottom')
       return
     }
-    animations.forEach((a) => a.cancel())
-    animations = []
-    const before = [small, strong].map((e) => e.getBoundingClientRect())
-    half = next
-    hero.dataset.eltHalf = half ? '1' : '0'
-    strong.innerHTML = half ? horizontal : stacked
-    copy.style.justifyContent = ''
-    strong.style.marginLeft = ''
-    copy.style.removeProperty('--elt-half-font')
-    fit()
-    if (!reduced.matches) {
-      ;[small, strong].forEach((e, i) => {
-        const after = e.getBoundingClientRect()
-        animations.push(
-          e.animate(
-            [
-              { transform: `translate(${before[i].left - after.left}px,${before[i].top - after.top}px)` },
-              { transform: 'translate(0,0)' }
-            ],
-            { duration: 760, easing: 'cubic-bezier(.22,1,.36,1)' }
-          )
-        )
-      })
+    const a = hero.getBoundingClientRect(), b = copy.getBoundingClientRect()
+    if (!a.height || !b.height) return
+    introSide.style.setProperty('--elt-intro-bottom', Math.max(0, a.bottom - b.bottom) + 'px')
+  }
+  const queueAlign = () => {
+    cancelAnimationFrame(alignFrame)
+    alignFrame = requestAnimationFrame(alignIntro)
+  }
+
+  // V18 펼침 전환: 모바일 한 열 화면의 커버 문구·소개글 위치와 크기를 기억해 두었다가,
+  // 폭이 1.18배 넘게 커지며 2열로 바뀌면 그 모습 그대로 오른쪽 화면 시작점에 복제본을 띄우고
+  // 약 0.24초 머문 뒤 0.66초 동안 새 위치·크기로 옮김. 끝나면 복제본을 지우고 실제 요소를 다시 보임
+  const record = (n) => {
+    const r = n.getBoundingClientRect(), c = getComputedStyle(n), clone = n.cloneNode(true)
+    if (n === copy) {
+      // 개방 모션 도중이라도 원래 두 줄 문구로 복제
+      clone.querySelector('.strong-type').innerHTML = 'Strong<br>Graphics<span class="red">.</span>'
+      for (const sel of ['i', '.strong-type']) {
+        const x = getComputedStyle(n.querySelector(sel)), y = clone.querySelector(sel)
+        for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'display'])
+          y.style[k] = x[k]
+      }
+    }
+    for (const k of ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'color', 'textAlign'])
+      clone.style[k] = c[k]
+    return { x: r.left, y: r.top + scrollY, w: r.width, h: r.height, clone }
+  }
+  const save = () => {
+    if (root.dataset.eltDuo === '0' && innerWidth <= 760 && hero.getClientRects().length && !active.length) {
+      fitMobile()
+      saved = { width: innerWidth, copy: record(copy), intro: record(intro) }
     }
   }
-  posture?.addEventListener?.('change', update)
-  folded.addEventListener?.('change', update)
-  window.visualViewport?.addEventListener('resize', update)
-  const ro = new ResizeObserver(update)
-  ro.observe(hero)
+  const cancelUnfold = () => {
+    for (const v of active) {
+      v.anim?.cancel()
+      v.node.remove()
+      v.target.style.visibility = ''
+    }
+    active = []
+    delete root.dataset.eltUnfold
+  }
+  const rightOrigin = () => {
+    const seg = viewportSegments()
+    if (seg.length > 1) return Math.max(...seg.map((s) => s.left ?? s.x ?? 0))
+    return innerWidth / 2
+  }
+  const unfold = (snap) => {
+    cancelUnfold()
+    root.dataset.eltUnfold = '1'
+    const offset = rightOrigin()
+    requestAnimationFrame(() => {
+      if (root.dataset.eltDuo !== '1') return cancelUnfold()
+      for (const [old, target] of [[snap.copy, copy], [snap.intro, intro]]) {
+        const r = target.getBoundingClientRect(), node = old.clone
+        const wrap = document.createElement('div')
+        wrap.className = 'elt-transition-ghost'
+        wrap.style.cssText = `left:${offset + old.x}px;top:${old.y - scrollY}px;width:${old.w}px;height:${old.h}px`
+        for (const [k, v] of [['position', 'relative'], ['left', '0'], ['top', '0'], ['right', 'auto'], ['width', '100%'], ['height', 'auto'], ['transform', 'none'], ['margin', '0'], ['max-width', 'none']])
+          node.style.setProperty(k, v, 'important')
+        wrap.append(node)
+        document.body.append(wrap)
+        target.style.visibility = 'hidden'
+        const dx = r.left - (offset + old.x), dy = r.top - (old.y - scrollY)
+        const sx = r.width / Math.max(1, old.w), sy = r.height / Math.max(1, old.h)
+        const moved = `translate(${dx}px,${dy}px) scale(${sx},${sy})`
+        const anim = wrap.animate(
+          [
+            { transform: 'none', opacity: 1, offset: 0 },
+            { transform: 'none', opacity: 1, offset: 0.23 },
+            { transform: moved, opacity: 1, offset: 0.86 },
+            { transform: moved, opacity: 0, offset: 1 }
+          ],
+          { duration: 1050, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' }
+        )
+        const entry = { node: wrap, target, anim }
+        active.push(entry)
+        anim.onfinish = () => {
+          target.style.visibility = ''
+          wrap.remove()
+          active = active.filter((v) => v !== entry)
+          if (!active.length) delete root.dataset.eltUnfold
+        }
+      }
+    })
+  }
+
+  const update = () => {
+    const next = isDuoViewport(), was = root.dataset.eltDuo
+    const snap = next && was === '0' && saved && innerWidth > saved.width * 1.18 && !reduced.matches ? saved : null
+    if (!next) cancelUnfold()
+    root.dataset.eltDuo = next ? '1' : '0'
+    if (next) fitDuo()
+    else fitMobile()
+    alignIntro()
+    if (!next) save()
+    else if (snap) unfold(snap)
+  }
+  const queue = () => {
+    cancelAnimationFrame(frame)
+    frame = requestAnimationFrame(update)
+  }
+  // 스크롤 중에는 직전 모바일 배치를 계속 갱신, 전환 중 스크롤하면 전환을 끝냄
+  const onScroll = () => (active.length ? cancelUnfold() : save())
+
   update()
+  window.addEventListener('resize', queue)
+  window.visualViewport?.addEventListener('resize', queue)
+  window.addEventListener('scroll', onScroll, { passive: true })
+  document.fonts?.ready.then(() => {
+    queue()
+    save()
+  })
+  const ro = new ResizeObserver(queueAlign)
+  ro.observe(hero)
+  ro.observe(copy)
+  const mo = new MutationObserver(queueAlign)
+  mo.observe(root, { attributes: true, attributeFilter: ['data-face'] })
   return () => {
-    animations.forEach((a) => a.cancel())
-    posture?.removeEventListener?.('change', update)
-    folded.removeEventListener?.('change', update)
-    window.visualViewport?.removeEventListener('resize', update)
+    cancelAnimationFrame(frame)
+    cancelAnimationFrame(alignFrame)
+    cancelUnfold()
     ro.disconnect()
+    mo.disconnect()
+    window.removeEventListener('resize', queue)
+    window.visualViewport?.removeEventListener('resize', queue)
+    window.removeEventListener('scroll', onScroll)
+    delete root.dataset.eltDuo
   }
 }
 
@@ -611,7 +641,8 @@ const effect = () => {
 export default {
   name: 'HomeView',
   data: () => ({
-    notices: []
+    notices: [],
+    latest: null
   }),
   inject: ['$axios'],
   methods: {
@@ -629,13 +660,19 @@ export default {
 
       return this.$axios.get('/contents?' + qq).then(({ data }) => data)
     },
-    // 커버 모션용: Gallery 페이지와 같은 프로젝트 목록의 대표 이미지 URL
+    // Gallery 페이지와 같은 프로젝트 목록(최신순). 커버 개방 모션과 Latest project가 함께 쓰도록 한 번만 요청
+    fetchProjects() {
+      if (!this.projectsRequest)
+        this.projectsRequest = this.fetchArticleList({
+          filter: { category: 'project', isActivated: true },
+          sort: { publishedDate: -1 },
+          limit: 500
+        })
+      return this.projectsRequest
+    },
+    // 커버 모션용: 프로젝트 대표 이미지 URL
     async fetchGalleryImages() {
-      const list = await this.fetchArticleList({
-        filter: { category: 'project', isActivated: true },
-        sort: { publishedDate: -1 },
-        limit: 500
-      })
+      const list = await this.fetchProjects()
       return list
         .filter((p) => p.mainImg)
         .map((p) => `https://resize.samworks.io/crop/450/webp/${p.mainImg}`)
@@ -652,12 +689,22 @@ export default {
   },
   mounted() {
     this.reload()
+    this.fetchProjects()
+      .then((list) => {
+        this.latest = list.find((p) => p.mainImg) || list[0] || null
+      })
+      .catch(() => {})
     effect()
     this.stops = [
       createDotField(this.$refs.hero, this.$refs.canvas),
       createAperture(this.$refs.strong, () => this.fetchGalleryImages()),
-      createDuoOpening(this.$refs.hero, this.$refs.copy, this.$refs.brand, this.$refs.slogan),
-      createHalfPosture(this.$refs.hero, this.$refs.copy, this.$refs.small, this.$refs.strong),
+      createDuoLayout({
+        hero: this.$refs.hero,
+        copy: this.$refs.copy,
+        strong: this.$refs.strong,
+        intro: this.$refs.intro,
+        introSide: this.$refs.introSide
+      }),
       createOrbit(this.$refs.orbit)
     ]
   },
@@ -901,21 +948,192 @@ export default {
     height: 260px;
   }
 }
-/* V12 반 접힘 배치: 두 줄을 좌우 화면에 한 줄씩 */
-#hero[data-elt-half='1'] .hero-copy {
-  width: auto;
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 20px;
-  white-space: nowrap;
-  font-size: var(--elt-half-font, clamp(24px, 5vw, 76px));
-}
-#hero[data-elt-half='1'] .hero-copy i,
-#hero[data-elt-half='1'] .strong-type {
-  flex: none;
+/* V14: 궤도 그래픽 다음 최신 프로젝트. 한 열 화면에서는 시안대로 제목 줄만 보이고, 2열에서 이미지가 칸을 채움 */
+.elt-feature-grid {
   display: block;
+}
+.elt-latest {
+  border-top: 1px solid var(--line-color);
+  border-bottom: 1px solid var(--line-color);
+  padding: 14px 0;
+  margin: 45px 0 55px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+.elt-latest-heading {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  font-weight: 700;
+}
+.elt-latest-link {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  color: inherit;
+  text-decoration: none;
+}
+.elt-latest-media {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+.elt-latest-media img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+}
+.elt-latest-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.elt-latest-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* V18: 한 열 화면에서는 커버(전체 폭) 아래 소개글 */
+.elt-opening {
+  display: contents;
+}
+.elt-intro-side {
+  width: calc(100% - 2 * var(--elt-edge));
+  margin: 0 auto;
+}
+@media (max-width: 760px) {
+  /* V18 모바일: 커버 문구 13.9vw(약 15% 확대, 넘치면 JS가 --elt-mobile-fit으로 축소), 세로 60% 위치 */
+  :root[data-elt-duo='0'] .hero-copy {
+    font-size: var(--elt-mobile-fit, clamp(46px, 13.9vw, 104px));
+    top: 60%;
+  }
+  /* 소개글 약 15% 확대 */
+  :root[data-elt-duo='0'] #intro-desc {
+    font-size: clamp(25px, 6vw, 39px);
+    line-height: 1.35;
+  }
+}
+
+/* V14~V17: 2열(DUO) 배치. 조건은 createDuoLayout 참고. 좌우 여백은 헤더 로고와 같은 --elt-edge */
+:root[data-elt-duo='1'] .elt-opening {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--elt-duo-gap);
+  width: calc(100% - 2 * var(--elt-edge));
+  margin: 0 auto;
+  align-items: center;
+}
+:root[data-elt-duo='1'] #hero {
+  height: clamp(360px, 39vw, 580px);
+  min-width: 0;
+  margin-bottom: 0;
+}
+:root[data-elt-duo='1'] .hero-meta,
+:root[data-elt-duo='1'] .hero-copy {
+  left: 0;
+  right: 0;
+}
+:root[data-elt-duo='1'] .hero-copy {
+  font-size: var(--elt-duo-font, 7vw);
+}
+:root[data-elt-duo='1'] .hero-copy i {
+  white-space: nowrap;
+}
+:root[data-elt-duo='1'] .strong-type {
+  white-space: normal;
+}
+:root[data-elt-duo='1'] .hero-hint {
+  display: none;
+}
+/* V17: 소개글 아래쪽 끝을 "Graphics." 아래쪽 끝(--elt-intro-bottom)에 맞춤 */
+:root[data-elt-duo='1'] .elt-intro-side {
+  width: 100%;
+  margin: 0;
+  min-width: 0;
+  align-self: stretch;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: var(--elt-intro-bottom, 0px);
+  box-sizing: border-box;
+}
+:root[data-elt-duo='1'] #intro-desc {
+  width: 100%;
   max-width: none;
+  margin: 0;
+  font-size: clamp(19px, 2.65vw, 44px);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+:root[data-elt-duo='1'] .elt-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--elt-duo-gap);
+  align-items: stretch;
+  margin: 0 0 72px;
+}
+:root[data-elt-duo='1'] .orbitbox,
+:root[data-elt-duo='1'] .elt-latest {
+  height: clamp(220px, 25vw, 340px);
+  margin: 0;
+  min-width: 0;
+}
+:root[data-elt-duo='1'] .orbitbox svg.elt-orbit {
+  max-width: 90%;
+  height: 86%;
+}
+:root[data-elt-duo='1'] #nav-desc,
+:root[data-elt-duo='1'] #notice-desc {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--elt-duo-gap);
+}
+:root[data-elt-duo='1'] #nav-desc .nav-box,
+:root[data-elt-duo='1'] #nav-desc .nav-box:last-child {
+  margin: 0.75rem 0;
+}
+/* 좁은 2열(600~760px)에서 "Explore the project"가 두 줄로 꺾이지 않도록 글자 칸을 화살표 앞까지 넓힘 */
+:root[data-elt-duo='1'] #nav-desc .text-plane {
+  grid-column: 1 / span 11;
+  white-space: nowrap;
+}
+:root[data-elt-duo='1'] #notice-head {
+  width: calc((100% - var(--elt-duo-gap)) / 2);
+  box-sizing: border-box;
+}
+:root[data-elt-duo='1'] #notice-desc .text-plane {
+  width: auto;
+  margin: 0.25rem 0 0;
+}
+/* V16: 1920px 이상 넓은 화면 */
+@media (min-width: 1920px) {
+  :root[data-elt-duo='1'] #hero {
+    height: clamp(580px, 32vw, 850px);
+  }
+  :root[data-elt-duo='1'] .orbitbox,
+  :root[data-elt-duo='1'] .elt-latest {
+    height: clamp(340px, 21vw, 600px);
+  }
+  :root[data-elt-duo='1'] #intro-desc {
+    font-size: clamp(44px, 2.65vw, 76px);
+  }
+}
+/* V18 펼침 전환 중 */
+:root[data-elt-unfold='1'] #hero {
+  overflow: visible;
+  z-index: 2;
 }
 </style>
